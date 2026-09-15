@@ -1,111 +1,329 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>班級點數銀行 - 學生查詢系統</title>
-  <!-- 引入 Tailwind CSS 進行快速美化 -->
+  <title>3班專屬班級銀行 🐾</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Comic Neue', sans-serif;
+      background-color: #FFFBEB; /* 史努比經典暖黃奶白底色 */
+    }
+    .snoopy-card {
+      background: #FFFFFF;
+      border: 3px solid #1E293B;
+      box-shadow: 6px 6px 0px #1E293B;
+    }
+    .snoopy-btn {
+      background-color: #FACC15;
+      border: 3px solid #1E293B;
+      box-shadow: 4px 4px 0px #1E293B;
+      transition: all 0.1s ease;
+    }
+    .snoopy-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #1E293B;
+      background-color: #FDE047;
+    }
+    .snoopy-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #1E293B;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen p-4 flex flex-col items-center">
+<body class="min-h-screen py-8 px-4 text-slate-800">
 
-  <div class="max-w-md w-full bg-white rounded-2xl shadow-lg p-6 mt-6">
-    <h1 class="text-2xl font-bold text-center text-slate-800 mb-6">🏦 班級點數銀行查詢</h1>
-
-    <!-- 輸入區塊 -->
-    <div class="flex gap-2 mb-6">
-      <input type="number" id="seatInput" placeholder="請輸入座號 (例如: 5)" 
-        class="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-      <button onclick="searchPoints()" 
-        class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg transition">
-        查詢
-      </button>
+  <!-- 主容器 -->
+  <div class="max-w-2xl mx-auto space-y-8">
+    
+    <!-- 頁首標題區塊 -->
+    <div class="snoopy-card rounded-3xl p-6 text-center relative overflow-hidden bg-amber-100">
+      <div class="text-4xl font-black text-slate-800 flex items-center justify-center gap-3">
+        <span>🐾</span>
+        <span class="tracking-wider">3班 點數銀行</span>
+        <i class="fa-solid fa-dog text-amber-600"></i>
+      </div>
+      <p class="text-slate-600 font-bold mt-2">Snoopy Class Bank ‧ 儲蓄好習慣，獎勵大滿貫！</p>
     </div>
 
-    <!-- 查詢結果區域 -->
-    <div id="resultArea" class="hidden">
-      <!-- 個人資訊與總分卡片 -->
-      <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center mb-6">
-        <p class="text-slate-600 text-sm">座號 <span id="dispSeat" class="font-bold"></span> 號 - <span id="dispName" class="font-bold"></span></p>
-        <div class="text-3xl font-extrabold text-indigo-600 mt-1">
-          <span id="dispTotal">0</span> <span class="text-base font-normal">點</span>
+    <!-- 查詢登入卡片 -->
+    <div class="snoopy-card rounded-3xl p-6 sm:p-8">
+      <h2 class="text-xl font-black text-slate-800 mb-6 flex items-center gap-2 border-b-2 border-slate-200 pb-3">
+        <i class="fa-solid fa-key text-amber-500"></i> 學生身份驗證
+      </h2>
+
+      <div class="space-y-5">
+        <!-- 座號選擇 (1~28 無11) -->
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">請選擇座號：</label>
+          <div class="relative">
+            <select id="seatSelect" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 appearance-none">
+              <option value="">-- 請選擇座號 --</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-700">
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 密碼輸入 -->
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼（身分證末 4 碼）：</label>
+          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字" maxlength="4" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+
+        <!-- 查詢按鈕 -->
+        <button onclick="queryStudent()" class="snoopy-btn w-full py-3.5 rounded-xl font-black text-lg text-slate-900 flex items-center justify-center gap-2 mt-4">
+          <i class="fa-solid fa-magnifying-glass"></i> 查詢我的個人存摺
+        </button>
+      </div>
+
+      <!-- 錯誤提示區 -->
+      <div id="errorMsg" class="hidden mt-4 p-4 bg-red-100 border-2 border-red-500 rounded-xl text-red-700 font-bold text-center"></div>
+    </div>
+
+    <!-- 個人資產顯示區（查詢成功後顯示） -->
+    <div id="resultSection" class="hidden space-y-6">
+      
+      <!-- 餘額卡片 -->
+      <div class="snoopy-card rounded-3xl p-6 bg-amber-400 text-slate-900 relative">
+        <div class="flex justify-between items-start">
+          <div>
+            <span id="studentSeat" class="bg-slate-900 text-amber-300 text-xs font-black px-3 py-1 rounded-full">3班 帳戶</span>
+            <h3 id="studentName" class="text-3xl font-black mt-2">-- 學生 --</h3>
+          </div>
+          <i class="fa-solid fa-bone text-4xl text-slate-900 opacity-30"></i>
+        </div>
+        <div class="mt-6 border-t-2 border-slate-900/20 pt-4 flex justify-between items-end">
+          <span class="font-bold text-slate-800">目前累積總點數</span>
+          <div class="text-right">
+            <span id="totalPoints" class="text-4xl font-black">0</span>
+            <span class="font-bold text-sm ml-1">點</span>
+          </div>
         </div>
       </div>
 
-      <!-- 交易歷史存摺 -->
-      <h2 class="text-lg font-bold text-slate-700 mb-3">📜 交易存摺明細</h2>
-      <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
-        <!-- 明細項目會動態寫入 -->
+      <!-- 明細列表 -->
+      <div class="snoopy-card rounded-3xl p-6">
+        <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-amber-500"></i> 近期交易明細紀錄
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-800 text-slate-500 text-sm">
+                <th class="py-2 px-3">日期</th>
+                <th class="py-2 px-3">摘要 / 事由</th>
+                <th class="py-2 px-3 text-right">變動點數</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable" class="divide-y divide-slate-100 font-medium">
+              <!-- 動態渲染歷史紀錄 -->
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- 錯誤提示 -->
-    <div id="errorArea" class="hidden text-center text-red-500 font-medium py-4">
-      查無此座號的資料，請確認後再試！
+    <!-- 🏆 全班前10名排行榜 (不顯示金額) -->
+    <div class="snoopy-card rounded-3xl p-6 bg-white">
+      <div class="flex items-center justify-between mb-4 border-b-2 border-slate-200 pb-3">
+        <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-500 text-xl"></i> 3班 榮譽富豪榜 TOP 10
+        </h3>
+        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">每週同步更新</span>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">榮譽榜僅列出表現優異的前 10 名同學，金額保密 🐾</p>
+      
+      <div id="leaderboard" class="space-y-2.5">
+        <div class="text-center text-slate-400 py-4 font-bold">資料載入中...</div>
+      </div>
     </div>
+
   </div>
 
   <script>
-    // 💡 請將下方的 YOUR_PROJECT_ID 替換成您的 Firebase 專案 ID
+    // 💡 1. 學生密碼設定 (座號: 身分證末4碼)
+    // 請依班上學生的實際身分證末4碼填寫
+    const studentPasswords = {
+      "1": "8275",
+      "2": "1267",
+      "3": "0171",
+      "4": "3735",
+      "5": "9712",
+      "6": "9909",
+      "7": "0073",
+      "8": "0596",
+      "9": "0895",
+      "10": "4563",
+      // 注意：沒有 11 號
+      "12": "9696",
+      "13": "9730",
+      "14": "0779",
+      "15": "7376",
+      "16": "7457",
+      "17": "7233",
+      "18": "6138",
+      "19": "9873",
+      "20": "4122",
+      "21": "6889",
+      "22": "5953",
+      "23": "0172",
+      "24": "6487",
+      "25": "0740",
+      "26": "6601",
+      "27": "6049",
+      "28": "6692"  // 新增 28 號預設密碼
+    };
+
+    // 💡 2. 您的 Firebase 資料庫網址
     const firebaseDatabaseUrl = "https://my-class-bank-default-rtdb.asia-southeast1.firebasedatabase.app/bankData.json";
 
-    async function searchPoints() {
-      const seat = document.getElementById("seatInput").value.trim();
-      const resultArea = document.getElementById("resultArea");
-      const errorArea = document.getElementById("errorArea");
-      const historyList = document.getElementById("historyList");
+    let globalBankData = null;
+
+    // 頁面載入時初始化
+    window.onload = function() {
+      generateSeatOptions();
+      fetchBankData();
+    };
+
+    // 產生 1~28 座號 (自動跳過 11 號)
+    function generateSeatOptions() {
+      const select = document.getElementById("seatSelect");
+      for (let i = 1; i <= 28; i++) { // 已改為 28 號
+        if (i === 11) continue; // 跳過 11 號
+        const opt = document.createElement("option");
+        opt.value = i.toString();
+        opt.textContent = `${i} 號`;
+        select.appendChild(opt);
+      }
+    }
+
+    // 從 Firebase 抓取全班資料
+    async function fetchBankData() {
+      try {
+        const response = await fetch(firebaseDatabaseUrl);
+        if (!response.ok) throw new Error("無法連線至資料庫");
+        globalBankData = await response.json();
+        
+        if (globalBankData && globalBankData.students) {
+          renderLeaderboard(globalBankData.students);
+        }
+      } catch (err) {
+        console.error("載入排行榜失敗：", err);
+        document.getElementById("leaderboard").innerHTML = `<div class="text-center text-red-500 font-bold py-2">排行榜載入失敗，請查看權限設定。</div>`;
+      }
+    }
+
+    // 渲染排行榜 (不顯示金額)
+    function renderLeaderboard(studentsObj) {
+      const leaderboardEl = document.getElementById("leaderboard");
+      leaderboardEl.innerHTML = "";
+
+      // 轉為陣列並排序
+      const sortedStudents = Object.keys(studentsObj).map(seat => ({
+        seat: seat,
+        name: studentsObj[seat].name,
+        total: studentsObj[seat].total
+      })).sort((a, b) => b.total - a.total);
+
+      // 取前 10 名
+      const top10 = sortedStudents.slice(0, 10);
+
+      top10.forEach((stu, index) => {
+        let rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-slate-100 text-slate-700">${index + 1}</span>`;
+        if (index === 0) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-amber-400 text-slate-900 border border-slate-800">1</span>`;
+        if (index === 1) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-slate-300 text-slate-900 border border-slate-800">2</span>`;
+        if (index === 2) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-amber-600 text-white">3</span>`;
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${rankBadge}
+            <span class="font-bold text-slate-800">${stu.seat} 號 ${stu.name}</span>
+          </div>
+          <span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-star"></i> 上榜</span>
+        `;
+        leaderboardEl.appendChild(row);
+      });
+    }
+
+    // 學生查詢邏輯
+    function queryStudent() {
+      const seat = document.getElementById("seatSelect").value;
+      const pwd = document.getElementById("passwordInput").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+      const resultSection = document.getElementById("resultSection");
+
+      errorMsg.classList.add("hidden");
 
       if (!seat) {
-        alert("請輸入座號！");
+        showError("請先選擇您的座號！");
         return;
       }
 
-      try {
-        // 向 Firebase 抓取即時資料
-        const response = await fetch(firebaseDatabaseUrl);
-        const data = await response.json();
-
-        if (data && data.students && data.students[seat]) {
-          const student = data.students[seat];
-          const history = (data.history && data.history[seat]) ? data.history[seat] : [];
-
-          // 顯示學生基本資料與總分
-          document.getElementById("dispSeat").innerText = seat;
-          document.getElementById("dispName").innerText = student.name;
-          document.getElementById("dispTotal").innerText = student.total;
-
-          // 清空舊明細並渲染新明細
-          historyList.innerHTML = "";
-          // 將記錄倒序排列，最新記錄排在上面
-          history.slice().reverse().forEach(item => {
-            const isPositive = item.points >= 0;
-            const pointsClass = isPositive ? "text-green-600 font-bold" : "text-red-500 font-bold";
-            const sign = isPositive ? "+" : "";
-
-            const row = `
-              <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg text-sm border border-slate-200">
-                <div>
-                  <div class="font-medium text-slate-800">${item.reason}</div>
-                  <div class="text-xs text-slate-400 mt-0.5">${item.date}</div>
-                </div>
-                <div class="${pointsClass}">
-                  ${sign}${item.points} 點
-                </div>
-              </div>
-            `;
-            historyList.innerHTML += row;
-          });
-
-          resultArea.classList.remove("hidden");
-          errorArea.classList.add("hidden");
-        } else {
-          resultArea.classList.add("hidden");
-          errorArea.classList.remove("hidden");
-        }
-      } catch (err) {
-        console.error("抓取資料失敗:", err);
-        alert("網路連線錯誤或資料庫網址設定不正確！");
+      if (!pwd) {
+        showError("請輸入密碼（身分證末 4 碼）！");
+        return;
       }
+
+      // 驗證密碼
+      if (studentPasswords[seat] !== pwd) {
+        showError("密碼錯誤，請確認身分證末 4 碼！");
+        return;
+      }
+
+      if (!globalBankData || !globalBankData.students || !globalBankData.students[seat]) {
+        showError("查無此座號的交易紀錄，請確認 Apps Script 已點選同步！");
+        return;
+      }
+
+      // 驗證成功，顯示資料
+      const studentInfo = globalBankData.students[seat];
+      const studentHistory = (globalBankData.history && globalBankData.history[seat]) ? globalBankData.history[seat] : [];
+
+      document.getElementById("studentSeat").textContent = `3班 ${seat} 號`;
+      document.getElementById("studentName").textContent = studentInfo.name;
+      document.getElementById("totalPoints").textContent = studentInfo.total.toLocaleString();
+
+      // 渲染歷史紀錄表格
+      const historyTable = document.getElementById("historyTable");
+      historyTable.innerHTML = "";
+
+      if (studentHistory.length === 0) {
+        historyTable.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-400">目前尚無交易紀錄</td></tr>`;
+      } else {
+        // 反轉陣列，最新紀錄顯示在最上面
+        [...studentHistory].reverse().forEach(item => {
+          const isPositive = item.points >= 0;
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-amber-50/50 transition-colors";
+          tr.innerHTML = `
+            <td class="py-3 px-3 text-xs font-bold text-slate-400">${item.date}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${item.reason}</td>
+            <td class="py-3 px-3 text-right font-black ${isPositive ? 'text-emerald-600' : 'text-rose-500'}">
+              ${isPositive ? '+' : ''}${item.points}
+            </td>
+          `;
+          historyTable.appendChild(tr);
+        });
+      }
+
+      resultSection.classList.remove("hidden");
+    }
+
+    function showError(msg) {
+      const errorMsg = document.getElementById("errorMsg");
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove("hidden");
+      document.getElementById("resultSection").classList.add("hidden");
     }
   </script>
 </body>
