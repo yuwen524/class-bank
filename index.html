@@ -150,7 +150,6 @@
 
   <script>
     // 💡 1. 學生密碼設定 (座號: 身分證末4碼)
-    // 請依班上學生的實際身分證末4碼填寫
     const studentPasswords = {
       "1": "8275",
       "2": "1267",
@@ -179,7 +178,7 @@
       "25": "0740",
       "26": "6601",
       "27": "6049",
-      "28": "6692"  // 新增 28 號預設密碼
+      "28": "6692"
     };
 
     // 💡 2. 您的 Firebase 資料庫網址
@@ -196,7 +195,7 @@
     // 產生 1~28 座號 (自動跳過 11 號)
     function generateSeatOptions() {
       const select = document.getElementById("seatSelect");
-      for (let i = 1; i <= 28; i++) { // 已改為 28 號
+      for (let i = 1; i <= 28; i++) {
         if (i === 11) continue; // 跳過 11 號
         const opt = document.createElement("option");
         opt.value = i.toString();
@@ -214,24 +213,34 @@
         
         if (globalBankData && globalBankData.students) {
           renderLeaderboard(globalBankData.students);
+        } else {
+          document.getElementById("leaderboard").innerHTML = `<div class="text-center text-slate-400 font-bold py-2">目前尚無資料</div>`;
         }
       } catch (err) {
         console.error("載入排行榜失敗：", err);
-        document.getElementById("leaderboard").innerHTML = `<div class="text-center text-red-500 font-bold py-2">排行榜載入失敗，請查看權限設定。</div>`;
+        document.getElementById("leaderboard").innerHTML = `<div class="text-center text-red-500 font-bold py-2">排行榜載入失敗，請檢查網路連線。</div>`;
       }
     }
 
-    // 渲染排行榜 (不顯示金額)
+    // 渲染排行榜 (修復 null 錯誤並排除不合法的空資料)
     function renderLeaderboard(studentsObj) {
       const leaderboardEl = document.getElementById("leaderboard");
       leaderboardEl.innerHTML = "";
 
-      // 轉為陣列並排序
-      const sortedStudents = Object.keys(studentsObj).map(seat => ({
-        seat: seat,
-        name: studentsObj[seat].name,
-        total: studentsObj[seat].total
-      })).sort((a, b) => b.total - a.total);
+      // 轉為陣列、過濾無效資料並排序
+      const sortedStudents = Object.keys(studentsObj)
+        .filter(seat => studentsObj[seat] !== null && typeof studentsObj[seat] === 'object')
+        .map(seat => ({
+          seat: seat,
+          name: studentsObj[seat].name || `學生(${seat}號)`,
+          total: Number(studentsObj[seat].total) || 0
+        }))
+        .sort((a, b) => b.total - a.total);
+
+      if (sortedStudents.length === 0) {
+        leaderboardEl.innerHTML = `<div class="text-center text-slate-400 font-bold py-2">目前尚無排行榜資料</div>`;
+        return;
+      }
 
       // 取前 10 名
       const top10 = sortedStudents.slice(0, 10);
@@ -290,8 +299,8 @@
       const studentHistory = (globalBankData.history && globalBankData.history[seat]) ? globalBankData.history[seat] : [];
 
       document.getElementById("studentSeat").textContent = `3班 ${seat} 號`;
-      document.getElementById("studentName").textContent = studentInfo.name;
-      document.getElementById("totalPoints").textContent = studentInfo.total.toLocaleString();
+      document.getElementById("studentName").textContent = studentInfo.name || "學生";
+      document.getElementById("totalPoints").textContent = (Number(studentInfo.total) || 0).toLocaleString();
 
       // 渲染歷史紀錄表格
       const historyTable = document.getElementById("historyTable");
