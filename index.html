@@ -3,113 +3,511 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3班專屬班級銀行 🐾</title>
-  <!-- Tailwind CSS -->
+  <title>3班專屬班級銀行 & 證券交易所 🐾</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts & Font Awesome Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
   <style>
-    body {
-      font-family: 'Noto Sans TC', 'Comic Neue', sans-serif;
-      background-color: #FFFBEB; /* 史努比經典暖黃奶白底色 */
-    }
-    .snoopy-card {
-      background: #FFFFFF;
-      border: 3px solid #1E293B;
-      box-shadow: 6px 6px 0px #1E293B;
-    }
-    .snoopy-btn {
-      background-color: #FACC15;
-      border: 3px solid #1E293B;
-      box-shadow: 4px 4px 0px #1E293B;
-      transition: all 0.1s ease;
-    }
-    .snoopy-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px #1E293B;
-      background-color: #FDE047;
-    }
-    .snoopy-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px #1E293B;
-    }
+    body { font-family: 'Noto Sans TC', 'Comic Neue', sans-serif; background-color: #FFFBEB; }
+    .snoopy-card { background: #FFFFFF; border: 3px solid #1E293B; box-shadow: 6px 6px 0px #1E293B; }
+    .snoopy-btn { background-color: #FACC15; border: 3px solid #1E293B; box-shadow: 4px 4px 0px #1E293B; transition: all 0.1s ease; }
+    .snoopy-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #1E293B; background-color: #FDE047; }
+    .snoopy-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px #1E293B; }
   </style>
 </head>
 <body class="min-h-screen py-8 px-4 text-slate-800">
 
-  <!-- 主容器 -->
-  <div class="max-w-2xl mx-auto space-y-8">
-    
+  <div class="max-w-4xl mx-auto space-y-8">
+
     <!-- 頁首標題區塊 -->
     <div class="snoopy-card rounded-3xl p-6 text-center relative overflow-hidden bg-amber-100">
-      <div class="text-4xl font-black text-slate-800 flex items-center justify-center gap-3">
+      <div class="text-3xl sm:text-4xl font-black text-slate-800 flex items-center justify-center gap-3">
         <span>🐾</span>
-        <span class="tracking-wider">3班 點數銀行</span>
+        <span class="tracking-wider">3班 點數銀行 & 股市</span>
         <i class="fa-solid fa-dog text-amber-600"></i>
       </div>
-      <p class="text-slate-600 font-bold mt-2">Snoopy Class Bank ‧ 儲蓄好習慣，獎勵大滿貫！</p>
+      <p class="text-slate-600 font-bold mt-2">Snoopy Class Bank ‧ 儲蓄好習慣，投資創未來！</p>
+      
+      <!-- 市場快報跑馬燈 -->
+      <div id="marketNewsBar" class="mt-4 bg-slate-900 text-amber-300 text-xs sm:text-sm font-bold py-2 px-4 rounded-xl flex items-center justify-center gap-2">
+        <i class="fa-solid fa-bullhorn text-rose-400"></i>
+        <span id="marketNewsText">正在連線至史努比證券交易所...</span>
+      </div>
     </div>
 
-    <!-- 查詢登入卡片 -->
+    <!-- 📈 班級股市即時看板 -->
+    <div class="snoopy-card rounded-3xl p-6 bg-white">
+      <div class="flex items-center justify-between mb-4 border-b-2 border-slate-200 pb-3">
+        <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-rose-500"></i> 3班 證券交易所即時行情
+        </h2>
+        <span id="lastUpdatedTag" class="text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">載入中...</span>
+      </div>
+      <div id="stockBoard" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- 📢 首頁公開：今日作業 / 回條 / 缺考補考公告欄（登入前即可檢視） -->
+    <div class="snoopy-card rounded-3xl p-6 bg-rose-50">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b-2 border-rose-200 pb-3">
+        <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-list text-rose-600"></i> 今日作業 / 回條 / 補考公告欄
+        </h2>
+        <div class="flex items-center gap-2">
+          <span id="publicMissingCount" class="text-xs font-black bg-rose-600 text-white px-2.5 py-1 rounded-full">載入中...</span>
+          <button onclick="renderActiveMissingBoard()" class="text-xs font-black bg-white hover:bg-rose-100 border-2 border-slate-800 text-slate-800 px-2.5 py-1 rounded-xl transition">
+            <i class="fa-solid fa-rotate"></i> 更新
+          </button>
+        </div>
+      </div>
+      <div id="publicMissingBoardList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="text-xs font-bold text-slate-500">正在讀取今日缺交與補考公告...</div>
+      </div>
+    </div>
+
+    <!-- 學生查詢登入卡片 (右上角附設老師管理入口) -->
     <div class="snoopy-card rounded-3xl p-6 sm:p-8">
-      <h2 class="text-xl font-black text-slate-800 mb-6 flex items-center gap-2 border-b-2 border-slate-200 pb-3">
-        <i class="fa-solid fa-key text-amber-500"></i> 學生身份驗證
-      </h2>
-
-      <div class="space-y-5">
-        <!-- 座號選擇 (1~28 無11) -->
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-2">請選擇座號：</label>
-          <div class="relative">
-            <select id="seatSelect" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 appearance-none">
-              <option value="">-- 請選擇座號 --</option>
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-700">
-              <i class="fa-solid fa-chevron-down"></i>
-            </div>
-          </div>
-        </div>
-
-        <!-- 密碼輸入 -->
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼（身分證末 4 碼）：</label>
-          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字" maxlength="4" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-
-        <!-- 查詢按鈕 -->
-        <button onclick="queryStudent()" class="snoopy-btn w-full py-3.5 rounded-xl font-black text-lg text-slate-900 flex items-center justify-center gap-2 mt-4">
-          <i class="fa-solid fa-magnifying-glass"></i> 查詢我的個人存摺
+      <div class="flex items-center justify-between mb-6 border-b-2 border-slate-200 pb-3">
+        <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-500"></i> 學生身份驗證（查存摺 / 股市 / 幹部公務）
+        </h2>
+        <button onclick="toggleTeacherModal()" class="text-xs font-black bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-xl transition">
+          🍎 老師總管理後台
         </button>
       </div>
 
-      <!-- 錯誤提示區 -->
+      <!-- 老師密碼驗證列 -->
+      <div id="teacherLockBox" class="hidden mb-6 p-4 bg-slate-100 border-2 border-slate-800 rounded-2xl flex flex-col sm:flex-row gap-2 items-center">
+        <span class="text-xs font-black text-slate-700 whitespace-nowrap">🔐 導師管理密碼：</span>
+        <input type="password" id="teacherPwdInput" placeholder="請輸入老師專屬密碼" class="flex-1 w-full border-2 border-slate-800 rounded-xl px-3 py-2 font-bold bg-white">
+        <button onclick="unlockTeacherDashboard()" class="snoopy-btn w-full sm:w-auto px-5 py-2 rounded-xl font-black text-sm">進入後台</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">請選擇座號：</label>
+          <select id="seatSelect" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
+            <option value="">-- 請選擇座號 --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼（身分證末 4 碼）：</label>
+          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字" maxlength="4" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
+        </div>
+      </div>
+      <button onclick="queryStudent()" class="snoopy-btn w-full py-3.5 rounded-xl font-black text-lg text-slate-900 flex items-center justify-center gap-2 mt-5">
+        <i class="fa-solid fa-magnifying-glass"></i> 登入我的數位存摺與證券帳戶
+      </button>
       <div id="errorMsg" class="hidden mt-4 p-4 bg-red-100 border-2 border-red-500 rounded-xl text-red-700 font-bold text-center"></div>
     </div>
 
-    <!-- 個人資產顯示區（查詢成功後顯示） -->
+    <!-- 🍎 老師專屬總管理儀表板 (驗證後展開) -->
+    <div id="teacherDashboard" class="hidden snoopy-card rounded-3xl p-6 bg-slate-900 text-white space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-4">
+        <div>
+          <span class="bg-amber-400 text-slate-900 text-xs font-black px-2.5 py-0.5 rounded-full">TEACHER ADMIN</span>
+          <h3 class="text-2xl font-black text-amber-300 mt-1">🍎 導師總管理戰情室</h3>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="refreshTeacherQueues()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-3 py-2 rounded-xl">
+            <i class="fa-solid fa-rotate"></i> 重新整理全部資料
+          </button>
+          <button onclick="document.getElementById('teacherDashboard').classList.add('hidden')" class="bg-slate-700 hover:bg-slate-600 text-xs font-black px-3 py-2 rounded-xl">
+            關閉後台
+          </button>
+        </div>
+      </div>
+
+      <!-- 📢 區塊 A：缺交作業 / 回條 / 缺考補考即時追討看板 -->
+      <div class="bg-rose-950/70 p-4 rounded-2xl border-2 border-rose-500/70 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-black text-lg text-rose-300 flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn text-amber-400"></i> 缺交作業 / 回條 / 補考即時追討看板
+            </h4>
+            <p class="text-xs text-rose-200/80">含登分留白自動抓出的缺考名單；點選「已全數完成」會同步撤下首頁公告</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="copyAllMissingToClipboard()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-black px-3 py-1.5 rounded-xl">
+              📋 一鍵複製催繳名單
+            </button>
+            <button onclick="openProjectorModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-3 py-1.5 rounded-xl">
+              📺 投影大字追討模式
+            </button>
+          </div>
+        </div>
+        <div id="missingBoardList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="text-xs text-slate-400">讀取追討名單中...</div>
+        </div>
+      </div>
+
+      <!-- ⚡ 區塊 B：導師快捷公務區 (直接登分 / 紀錄缺交與回條) -->
+      <div class="bg-slate-800 p-4 rounded-2xl border border-sky-500/50 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+          <h4 class="font-black text-base text-sky-300">⚡ 導師快捷登錄（免切學生帳號直接操作）</h4>
+          <div class="flex gap-2">
+            <button onclick="switchTeacherQuickTab('hw')" id="tTabHw" class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-1.5 rounded-xl">📚 登記缺交 / 回條 / 補考</button>
+            <button onclick="switchTeacherQuickTab('exam')" id="tTabExam" class="bg-slate-700 text-white text-xs font-black px-3 py-1.5 rounded-xl">📝 導師直接登分</button>
+          </div>
+        </div>
+
+        <!-- 導師快捷 1：登記缺交作業 / 回條 / 手動補考 -->
+        <div id="tPanelHw" class="space-y-3 text-slate-800 bg-white p-4 rounded-xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-black block mb-1">類別 / 科目</label>
+              <select id="tHwSubject" class="w-full border-2 border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-sm">
+                <option value="回條/通知單">📄 回條 / 通知單（不影響股價）</option>
+                <option value="缺考補考">🟣 缺考待補考（不影響股價）</option>
+                <option value="導師/聯絡簿">📒 導師 / 聯絡簿</option>
+                <option value="國文+本土語">國文+本土語</option>
+                <option value="數學">數學</option>
+                <option value="英文+地球村">英文+地球村</option>
+                <option value="歷史">歷史</option>
+                <option value="地理">地理</option>
+                <option value="公民+童軍">公民+童軍</option>
+                <option value="自然">自然</option>
+                <option value="生科">生科</option>
+                <option value="表藝">表藝</option>
+                <option value="音樂">音樂</option>
+                <option value="家政">家政</option>
+                <option value="視藝">視藝</option>
+                <option value="健康">健康</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-black block mb-1">項目名稱（如：校外教學回條、數學第3課補考）</label>
+              <input type="text" id="tHwName" placeholder="請輸入作業、回條或補考名稱" class="w-full border-2 border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-black block mb-1">未交 / 缺考座號（請用逗號或空白分隔，例如：3, 15, 24）：</label>
+            <input type="text" id="tHwSeats" placeholder="輸入座號，送出後立即顯示於首頁公告與追討看板" class="w-full border-2 border-slate-800 rounded-lg px-3 py-2 font-black text-sm bg-amber-50">
+          </div>
+          <button onclick="submitTeacherHomework()" class="snoopy-btn w-full py-2.5 rounded-xl font-black text-sm text-slate-900">
+            🚀 登錄並立即發布至首頁公告與追討看板
+          </button>
+        </div>
+
+        <!-- 導師快捷 2：直接登錄小考分數 (支援 Enter 鍵自動跳下一號 + 自動抓取缺考座號) -->
+        <div id="tPanelExam" class="hidden space-y-3 text-slate-800 bg-white p-4 rounded-xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-black block mb-1">考試科目</label>
+              <select id="tExamSubject" class="w-full border-2 border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-sm">
+                <option value="國文+本土語">國文+本土語</option>
+                <option value="數學">數學</option>
+                <option value="英文+地球村">英文+地球村</option>
+                <option value="歷史">歷史</option>
+                <option value="地理">地理</option>
+                <option value="公民+童軍">公民+童軍</option>
+                <option value="自然">自然</option>
+                <option value="生科">生科</option>
+                <option value="表藝">表藝</option>
+                <option value="音樂">音樂</option>
+                <option value="家政">家政</option>
+                <option value="視藝">視藝</option>
+                <option value="健康">健康</option>
+                <option value="模擬考/段考">模擬考/段考</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-black block mb-1">考試名稱</label>
+              <input type="text" id="tExamName" placeholder="例如：第2次段考、國文平時考" class="w-full border-2 border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-sm">
+            </div>
+          </div>
+          <div class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg">
+            ⌨️ 輸入分數後按 <b>Enter 鍵</b> 自動跳下一號；<b>留白未填的座號</b>在送出時可一鍵列入首頁「缺考補考名單」！
+          </div>
+          <div id="teacherExamGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
+          <button onclick="submitTeacherExamScores()" class="snoopy-btn w-full py-2.5 rounded-xl font-black text-sm text-slate-900">
+            🚀 送出全班成績（同步偵測缺考並連動 2603 股價）
+          </button>
+        </div>
+      </div>
+
+      <!-- 區塊 C：待撮合股票委託 & 待收幹部回報即時監控 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-black text-sm text-amber-300">🛒 待撮合股票委託單</span>
+            <span id="pendingOrderCount" class="text-xs bg-rose-600 px-2 py-0.5 rounded-full font-black">0 筆</span>
+          </div>
+          <div id="pendingOrdersList" class="text-xs text-slate-300 space-y-1.5 max-h-36 overflow-y-auto">讀取中...</div>
+          <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-700 pt-2">
+            💡 撮合：至試算表點 <b>「🐾 班級銀行管理 ➔ 🔄 一鍵同步所有資料」</b> 即可自動扣款與配股。
+          </p>
+        </div>
+
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-black text-sm text-sky-300">📋 幹部/小老師待同步回報</span>
+            <span id="pendingReportCount" class="text-xs bg-sky-600 px-2 py-0.5 rounded-full font-black">0 筆</span>
+          </div>
+          <div id="pendingReportsList" class="text-xs text-slate-300 space-y-1.5 max-h-36 overflow-y-auto">讀取中...</div>
+          <p class="text-[11px] text-slate-400 mt-2 border-t border-slate-700 pt-2">
+            💡 同步：同樣在試算表點 <b>「🔄 一鍵同步所有資料」</b>，系統會自動寫入各分頁。
+          </p>
+        </div>
+      </div>
+
+      <!-- 區塊 D：🔍 導師檢核幹部與小老師勤惰 -->
+      <div class="bg-slate-800 p-4 rounded-2xl border border-amber-400/50 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h4 class="font-black text-base text-amber-300">🔍 幹部與小老師每日勤惰檢核</h4>
+            <p class="text-xs text-slate-400">自動偵測今日是否已送出工作回報；未確實登記者可直接扣點（試算表同步後入帳）</p>
+          </div>
+          <span id="auditDateTag" class="text-xs bg-slate-700 text-amber-200 px-3 py-1 rounded-full font-bold"></span>
+        </div>
+        <div id="cadreAuditGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 區塊 E：全班 27 人資產總覽表 -->
+      <div class="bg-white text-slate-800 rounded-2xl p-4">
+        <div class="flex justify-between items-center mb-3">
+          <h4 class="font-black text-base">📊 全班資產與職務總覽表（點選「查存摺」可直接檢視該生明細）</h4>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-amber-100 border-b-2 border-slate-800">
+              <tr>
+                <th class="py-2 px-2">座號</th>
+                <th class="py-2 px-2">姓名</th>
+                <th class="py-2 px-2">職務</th>
+                <th class="py-2 px-2 text-right">可用現金</th>
+                <th class="py-2 px-2 text-center">持股(50/30/03/54)</th>
+                <th class="py-2 px-2 text-right">總資產</th>
+                <th class="py-2 px-2 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="teacherRosterTable" class="divide-y divide-slate-200 font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 個人資產與下單區（登入後或老師點選查存摺後顯示） -->
     <div id="resultSection" class="hidden space-y-6">
-      
-      <!-- 餘額卡片 -->
-      <div class="snoopy-card rounded-3xl p-6 bg-amber-400 text-slate-900 relative">
+      <!-- 總資產卡片 -->
+      <div class="snoopy-card rounded-3xl p-6 bg-amber-400 text-slate-900">
         <div class="flex justify-between items-start">
           <div>
-            <span id="studentSeat" class="bg-slate-900 text-amber-300 text-xs font-black px-3 py-1 rounded-full">3班 帳戶</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="studentSeat" class="bg-slate-900 text-amber-300 text-xs font-black px-3 py-1 rounded-full">3班 帳戶</span>
+              <span id="studentRoleBadge" class="hidden bg-sky-700 text-white text-xs font-black px-3 py-1 rounded-full">職務</span>
+            </div>
             <h3 id="studentName" class="text-3xl font-black mt-2">-- 學生 --</h3>
           </div>
-          <i class="fa-solid fa-bone text-4xl text-slate-900 opacity-30"></i>
-        </div>
-        <div class="mt-6 border-t-2 border-slate-900/20 pt-4 flex justify-between items-end">
-          <span class="font-bold text-slate-800">目前累積總點數</span>
           <div class="text-right">
-            <span id="totalPoints" class="text-4xl font-black">0</span>
-            <span class="font-bold text-sm ml-1">點</span>
+            <span class="text-xs font-black bg-white/80 px-2.5 py-1 rounded-lg">總資產 (現金+股票)</span>
+            <div class="text-2xl font-black mt-1"><span id="netWorth">0</span> 點</div>
+          </div>
+        </div>
+        <div class="mt-5 border-t-2 border-slate-900/20 pt-4 grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">💰 銀行可用現金</span>
+            <span id="totalPoints" class="text-3xl font-black">0</span> <span class="font-bold text-sm">點</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-800 block">📈 持有股票總市值</span>
+            <span id="stockValue" class="text-3xl font-black text-slate-900">0</span> <span class="font-bold text-sm">點</span>
           </div>
         </div>
       </div>
 
-      <!-- 明細列表 -->
+      <!-- 🍎 自動依名冊職務解鎖的「幹部與小老師公務工作站」 -->
+      <div id="dutyStationCard" class="hidden snoopy-card rounded-3xl p-6 bg-sky-50 space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-sky-200 pb-3">
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-id-badge text-sky-600"></i> 專屬幹部公務工作站
+          </h3>
+          <span class="text-xs font-black bg-sky-600 text-white px-2.5 py-1 rounded-full">已依名冊自動授權</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('discipline')" id="tabDiscipline" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">📋 上課秩序表</button>
+          <button onclick="switchTab('attendance')" id="tabAttendance" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">🏃 出缺席登記</button>
+          <button onclick="switchTab('cleaning')" id="tabCleaning" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">🧹 打掃工作評級</button>
+          <button onclick="switchTab('dailyDuty')" id="tabDailyDuty" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">🧽 值日生評級</button>
+          <button onclick="switchTab('lunch')" id="tabLunch" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">🍱 午餐服務隊評級</button>
+          <button onclick="switchTab('exam')" id="tabExam" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">📝 小考登分</button>
+          <button onclick="switchTab('homework')" id="tabHomework" class="hidden py-2 px-3 rounded-xl font-black text-xs sm:text-sm">📚 缺交作業</button>
+        </div>
+
+        <!-- Tab 1: 風紀上課秩序表 -->
+        <div id="panelDiscipline" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1">日期</label>
+              <input type="date" id="discDate" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold">
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">紀錄風紀</label>
+              <input type="text" id="discRecorder" readonly class="w-full bg-slate-100 border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold text-slate-600">
+            </div>
+          </div>
+
+          <div class="text-xs font-black text-slate-600 pt-1">各節課全班總體表現（直接連動 0050 大盤漲跌）：</div>
+          <div id="periodsContainer" class="space-y-2"></div>
+
+          <div class="border-t pt-3 space-y-3">
+            <div>
+              <label class="text-xs font-bold block mb-1">📚 今日未交作業 / 忘帶用具座號（逗號分隔，自動扣 2454 股價）</label>
+              <input type="text" id="discMissingHw" placeholder="例如：5, 12, 19（全交請留白）" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold block mb-1">😴 午休違規（不睡、聊天）座號</label>
+                <input type="text" id="discNoon" placeholder="例如：8, 14" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold">
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1">🏃 遲到進班 / 上課上廁所座號</label>
+                <input type="text" id="discLate" placeholder="例如：2, 21" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold">
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">⚠️ 上課違規 / 表現差特殊行為描述</label>
+              <input type="text" id="discNote" placeholder="例如：第4節 15號聊天屢勸不聽" class="w-full border-2 border-slate-300 rounded-lg px-3 py-1.5 font-bold">
+            </div>
+          </div>
+
+          <button onclick="submitDisciplineReport()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
+            🚀 送出今日《上課秩序紀錄表》
+          </button>
+        </div>
+
+        <!-- Tab 2: 副班長每日出缺席登記 -->
+        <div id="panelAttendance" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-black text-slate-700">勾選今日「遲到 / 請假」同學（遲到自動累計為 遲1、遲2... 至當週紀錄表 K 欄）：</span>
+            <input type="date" id="attDate" class="border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-bold">
+          </div>
+          <div id="attendanceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-72 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
+          <button onclick="submitAttendanceReport()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
+            🚀 送出今日出缺席紀錄
+          </button>
+        </div>
+
+        <!-- Tab 3/4/5 共用評級面板 -->
+        <div id="panelRating" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
+          <div id="ratingTitle" class="font-black text-sm text-sky-800 bg-sky-100 px-3 py-2 rounded-xl"></div>
+          <p class="text-xs text-slate-500 font-bold">請針對負責此項工作的同學選擇評級，送出後將自動寫入「當週紀錄表」並連動 2330 整潔服務股！</p>
+          <div id="ratingGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
+          <button onclick="submitDutyRatings()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
+            🚀 送出評級並同步至當週紀錄表
+          </button>
+        </div>
+
+        <!-- Tab 6: 小考成績登錄 -->
+        <div id="panelExam" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="text-xs font-bold block mb-1">科目</label>
+              <select id="examSubject" class="w-full border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+                <option value="國文+本土語">國文+本土語</option>
+                <option value="數學">數學</option>
+                <option value="英文+地球村">英文+地球村</option>
+                <option value="歷史">歷史</option>
+                <option value="地理">地理</option>
+                <option value="公民+童軍">公民+童軍</option>
+                <option value="自然">自然</option>
+                <option value="生科">生科</option>
+                <option value="表藝">表藝</option>
+                <option value="音樂">音樂</option>
+                <option value="家政">家政</option>
+                <option value="視藝">視藝</option>
+                <option value="健康">健康</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">考試名稱</label>
+              <input type="text" id="examName" placeholder="如：第3課小考" class="w-full border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">登錄小老師</label>
+              <input type="text" id="examAssistant" readonly class="w-full bg-slate-100 border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-600">
+            </div>
+          </div>
+          <div class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg">
+            ⌨️ 小技巧：輸入分數後直接按 <b>Enter 鍵</b> 會自動跳下一號；<b>留白未填的座號</b>在送出時可一鍵列入首頁「補考公告欄」！
+          </div>
+          <div id="examScoreGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
+          <button onclick="submitExamScores()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
+            🚀 送出全班小考成績
+          </button>
+        </div>
+
+        <!-- Tab 7: 獨立登記缺交作業 -->
+        <div id="panelHomework" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="text-xs font-bold block mb-1">科目</label>
+              <select id="hwSubject" class="w-full border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+                <option value="國文+本土語">國文+本土語</option>
+                <option value="數學">數學</option>
+                <option value="英文+地球村">英文+地球村</option>
+                <option value="歷史">歷史</option>
+                <option value="地理">地理</option>
+                <option value="公民+童軍">公民+童軍</option>
+                <option value="自然">自然</option>
+                <option value="生科">生科</option>
+                <option value="表藝">表藝</option>
+                <option value="音樂">音樂</option>
+                <option value="家政">家政</option>
+                <option value="視藝">視藝</option>
+                <option value="健康">健康</option>
+                <option value="導師/綜合">導師/綜合</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">作業名稱</label>
+              <input type="text" id="hwName" placeholder="如：習作P.12" class="w-full border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold">
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">登記小老師</label>
+              <input type="text" id="hwAssistant" readonly class="w-full bg-slate-100 border-2 border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-600">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">缺交座號名單（請用逗號分隔，直接連動 2454 作業準時股）：</label>
+            <input type="text" id="hwMissingSeats" placeholder="例如：4, 16, 25" class="w-full border-2 border-slate-300 rounded-lg px-3 py-2 font-bold">
+          </div>
+          <button onclick="submitHomeworkReport()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
+            🚀 送出缺交作業名單
+          </button>
+        </div>
+      </div>
+
+      <!-- 個人持股明細 & 委託下單機 -->
+      <div class="snoopy-card rounded-3xl p-6 bg-white space-y-5">
+        <h3 class="text-lg font-black text-slate-800 flex items-center gap-2 border-b-2 border-slate-200 pb-2">
+          <i class="fa-solid fa-briefcase text-amber-500"></i> 我的股票庫存 & 委託下單
+        </h3>
+        <div id="myPortfolioGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-800 space-y-3">
+          <div class="font-black text-sm text-slate-800">🛒 預約買賣委託單（買進免手續費 / 賣出收 5% 手續費）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="orderAction" class="border-2 border-slate-800 rounded-xl px-3 py-2 font-bold bg-white">
+              <option value="BUY">🔴 買進 (BUY)</option>
+              <option value="SELL">🟢 賣出 (SELL)</option>
+            </select>
+            <select id="orderStock" class="border-2 border-slate-800 rounded-xl px-3 py-2 font-bold bg-white">
+              <option value="0050">0050 班級大盤ETF</option>
+              <option value="2330">2330 整潔服務股</option>
+              <option value="2603">2603 學霸績優股</option>
+              <option value="2454">2454 作業準時股</option>
+            </select>
+            <input type="number" id="orderShares" min="1" max="50" value="1" placeholder="股數" class="border-2 border-slate-800 rounded-xl px-3 py-2 font-bold bg-white">
+          </div>
+          <button onclick="submitStockOrder()" class="snoopy-btn w-full py-2.5 rounded-xl font-black text-slate-900">
+            送出股票委託單
+          </button>
+          <p id="orderFeedback" class="hidden text-xs font-bold text-center text-emerald-700"></p>
+        </div>
+      </div>
+
+      <!-- 交易明細列表 -->
       <div class="snoopy-card rounded-3xl p-6">
         <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">
           <i class="fa-solid fa-receipt text-amber-500"></i> 近期交易明細紀錄
@@ -123,80 +521,69 @@
                 <th class="py-2 px-3 text-right">變動點數</th>
               </tr>
             </thead>
-            <tbody id="historyTable" class="divide-y divide-slate-100 font-medium">
-              <!-- 動態渲染歷史紀錄 -->
-            </tbody>
+            <tbody id="historyTable" class="divide-y divide-slate-100 font-medium"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- 🏆 全班前10名排行榜 (不顯示金額) -->
+    <!-- 🏆 全班前10名排行榜 -->
     <div class="snoopy-card rounded-3xl p-6 bg-white">
       <div class="flex items-center justify-between mb-4 border-b-2 border-slate-200 pb-3">
         <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-trophy text-amber-500 text-xl"></i> 3班 榮譽富豪榜 TOP 10
+          <i class="fa-solid fa-trophy text-amber-500 text-xl"></i> 3班 總資產富豪榜 TOP 10
         </h3>
-        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">每週同步更新</span>
+        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">現金 + 股票總值</span>
       </div>
-      <p class="text-xs text-slate-500 mb-4">榮譽榜僅列出表現優異的前 10 名同學，金額保密 🐾</p>
-      
-      <div id="leaderboard" class="space-y-2.5">
-        <div class="text-center text-slate-400 py-4 font-bold">資料載入中...</div>
-      </div>
+      <div id="leaderboard" class="space-y-2.5"></div>
     </div>
 
   </div>
 
+  <!-- 📺 全螢幕大字投影追討視窗 -->
+  <div id="projectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 text-white p-6 sm:p-10 overflow-y-auto">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="flex items-center justify-between border-b-2 border-amber-400 pb-4">
+        <h2 class="text-3xl sm:text-4xl font-black text-amber-300">📢 3班 缺交作業 / 回條 / 補考催繳看板</h2>
+        <button onclick="document.getElementById('projectorModal').classList.add('hidden')" class="bg-rose-600 hover:bg-rose-500 text-white font-black px-5 py-2.5 rounded-2xl text-lg">
+          ✖ 關閉投影畫面
+        </button>
+      </div>
+      <div id="projectorContent" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </div>
+  </div>
+
   <script>
-    // 💡 1. 學生密碼設定 (座號: 身分證末4碼)
     const studentPasswords = {
-      "1": "8275",
-      "2": "1267",
-      "3": "0171",
-      "4": "3735",
-      "5": "9712",
-      "6": "9909",
-      "7": "0073",
-      "8": "0596",
-      "9": "0895",
-      "10": "4563",
-      // 注意：沒有 11 號
-      "12": "9696",
-      "13": "9730",
-      "14": "0779",
-      "15": "7376",
-      "16": "7457",
-      "17": "7233",
-      "18": "6138",
-      "19": "9873",
-      "20": "4122",
-      "21": "6889",
-      "22": "5953",
-      "23": "0172",
-      "24": "6487",
-      "25": "0740",
-      "26": "6601",
-      "27": "6049",
-      "28": "6692"
+      "1": "8275", "2": "1267", "3": "0171", "4": "3735", "5": "9712",
+      "6": "9909", "7": "0073", "8": "0596", "9": "0895", "10": "4563",
+      "12": "9696", "13": "9730", "14": "0779", "15": "7376", "16": "7457",
+      "17": "7233", "18": "6138", "19": "9873", "20": "4122", "21": "6889",
+      "22": "5953", "23": "0172", "24": "6487", "25": "0740", "26": "6601",
+      "27": "6049", "28": "6692"
     };
-
-    // 💡 2. 您的 Firebase 資料庫網址
-    const firebaseDatabaseUrl = "https://my-class-bank-default-rtdb.asia-southeast1.firebasedatabase.app/bankData.json";
-
+    const TEACHER_PASSWORD = "803888";
+    const BASE_DB_URL = "https://my-class-bank-default-rtdb.asia-southeast1.firebasedatabase.app";
     let globalBankData = null;
+    let currentLoggedInSeat = null;
+    let currentRatingCategory = "";
+    let cachedActiveMissing = {};
 
-    // 頁面載入時初始化
-    window.onload = function() {
+    window.onload = async function() {
       generateSeatOptions();
-      fetchBankData();
+      buildDisciplineForm();
+      buildScoreGridInto("examScoreGrid", "score");
+      buildScoreGridInto("teacherExamGrid", "tscore");
+      document.getElementById("discDate").valueAsDate = new Date();
+      document.getElementById("attDate").valueAsDate = new Date();
+      await fetchBankData();
+      await renderActiveMissingBoard();
     };
 
-    // 產生 1~28 座號 (自動跳過 11 號)
     function generateSeatOptions() {
       const select = document.getElementById("seatSelect");
       for (let i = 1; i <= 28; i++) {
-        if (i === 11) continue; // 跳過 11 號
+        if (i === 11) continue;
         const opt = document.createElement("option");
         opt.value = i.toString();
         opt.textContent = `${i} 號`;
@@ -204,135 +591,956 @@
       }
     }
 
-    // 從 Firebase 抓取全班資料
     async function fetchBankData() {
       try {
-        const response = await fetch(firebaseDatabaseUrl);
-        if (!response.ok) throw new Error("無法連線至資料庫");
+        const response = await fetch(`${BASE_DB_URL}/bankData.json`);
         globalBankData = await response.json();
-        
-        if (globalBankData && globalBankData.students) {
-          renderLeaderboard(globalBankData.students);
+        if (globalBankData) {
+          document.getElementById("lastUpdatedTag").textContent = `更新：${globalBankData.lastUpdated || globalBankData.lastUpdate || '剛剛'}`;
+          renderStockBoard(globalBankData.stocks || []);
+          if (globalBankData.students) {
+            renderLeaderboard(globalBankData.students);
+            buildAttendanceGrid(globalBankData.students);
+          }
         } else {
-          document.getElementById("leaderboard").innerHTML = `<div class="text-center text-slate-400 font-bold py-2">目前尚無資料</div>`;
+          document.getElementById("marketNewsText").textContent = "資料庫尚無資料，請先在試算表按「一鍵同步所有資料」！";
         }
       } catch (err) {
-        console.error("載入排行榜失敗：", err);
-        document.getElementById("leaderboard").innerHTML = `<div class="text-center text-red-500 font-bold py-2">排行榜載入失敗，請檢查網路連線。</div>`;
+        console.error(err);
       }
     }
 
-    // 渲染排行榜 (修復 null 錯誤並排除不合法的空資料)
-    function renderLeaderboard(studentsObj) {
-      const leaderboardEl = document.getElementById("leaderboard");
-      leaderboardEl.innerHTML = "";
-
-      // 轉為陣列、過濾無效資料並排序
-      const sortedStudents = Object.keys(studentsObj)
-        .filter(seat => studentsObj[seat] !== null && typeof studentsObj[seat] === 'object')
-        .map(seat => ({
-          seat: seat,
-          name: studentsObj[seat].name || `學生(${seat}號)`,
-          total: Number(studentsObj[seat].total) || 0
-        }))
-        .sort((a, b) => b.total - a.total);
-
-      if (sortedStudents.length === 0) {
-        leaderboardEl.innerHTML = `<div class="text-center text-slate-400 font-bold py-2">目前尚無排行榜資料</div>`;
-        return;
+    function renderStockBoard(stocks) {
+      const board = document.getElementById("stockBoard");
+      board.innerHTML = "";
+      if (stocks.length > 0 && stocks[0].news) {
+        document.getElementById("marketNewsText").textContent = `【大盤快報】${stocks[0].news}`;
       }
+      stocks.forEach(st => {
+        const ratePct = (st.changeRate * 100).toFixed(1);
+        const isUp = st.changeRate > 0;
+        const isDown = st.changeRate < 0;
+        const colorClass = isUp ? "text-rose-600 bg-rose-50 border-rose-300" : (isDown ? "text-emerald-600 bg-emerald-50 border-emerald-300" : "text-slate-600 bg-slate-50 border-slate-300");
+        const arrow = isUp ? "▲" : (isDown ? "▼" : "▬");
 
-      // 取前 10 名
-      const top10 = sortedStudents.slice(0, 10);
-
-      top10.forEach((stu, index) => {
-        let rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-slate-100 text-slate-700">${index + 1}</span>`;
-        if (index === 0) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-amber-400 text-slate-900 border border-slate-800">1</span>`;
-        if (index === 1) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-slate-300 text-slate-900 border border-slate-800">2</span>`;
-        if (index === 2) rankBadge = `<span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-amber-600 text-white">3</span>`;
-
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200";
-        row.innerHTML = `
-          <div class="flex items-center gap-3">
-            ${rankBadge}
-            <span class="font-bold text-slate-800">${stu.seat} 號 ${stu.name}</span>
+        board.innerHTML += `
+          <div class="p-4 rounded-2xl border-2 border-slate-800 bg-amber-50/40 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-black bg-slate-800 text-white px-2 py-0.5 rounded">${st.code}</span>
+              <div class="font-black text-lg text-slate-800 mt-1">${st.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${st.news || ''}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-black text-slate-900">${st.price} <span class="text-xs">點</span></div>
+              <span class="inline-block mt-1 text-xs font-black px-2 py-0.5 rounded border ${colorClass}">
+                ${arrow} ${isUp ? '+' : ''}${ratePct}%
+              </span>
+            </div>
           </div>
-          <span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-star"></i> 上榜</span>
         `;
-        leaderboardEl.appendChild(row);
       });
     }
 
-    // 學生查詢邏輯
+    function renderLeaderboard(studentsObj) {
+      const leaderboardEl = document.getElementById("leaderboard");
+      leaderboardEl.innerHTML = "";
+      const sorted = Object.keys(studentsObj)
+        .filter(s => studentsObj[s] && typeof studentsObj[s] === 'object')
+        .map(s => {
+          const cash = Number(studentsObj[s].points ?? studentsObj[s].total) || 0;
+          const stVal = Number(studentsObj[s].stockValue) || 0;
+          return { seat: s, name: studentsObj[s].name, netWorth: cash + stVal };
+        })
+        .sort((a, b) => b.netWorth - a.netWorth)
+        .slice(0, 10);
+
+      sorted.forEach((stu, idx) => {
+        leaderboardEl.innerHTML += `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 flex items-center justify-center font-black text-xs rounded-full bg-amber-400 border border-slate-800">${idx + 1}</span>
+              <span class="font-bold text-slate-800">${stu.seat} 號 ${stu.name}</span>
+            </div>
+            <span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-star"></i> 上榜</span>
+          </div>
+        `;
+      });
+    }
+
     function queryStudent() {
       const seat = document.getElementById("seatSelect").value;
       const pwd = document.getElementById("passwordInput").value.trim();
       const errorMsg = document.getElementById("errorMsg");
-      const resultSection = document.getElementById("resultSection");
-
       errorMsg.classList.add("hidden");
 
-      if (!seat) {
-        showError("請先選擇您的座號！");
+      if (!seat || studentPasswords[seat] !== pwd) {
+        errorMsg.textContent = "座號或密碼錯誤，請確認身分證末 4 碼！";
+        errorMsg.classList.remove("hidden");
         return;
       }
+      renderStudentAccount(seat, false);
+    }
 
-      if (!pwd) {
-        showError("請輸入密碼（身分證末 4 碼）！");
-        return;
-      }
-
-      // 驗證密碼
-      if (studentPasswords[seat] !== pwd) {
-        showError("密碼錯誤，請確認身分證末 4 碼！");
-        return;
-      }
-
+    function renderStudentAccount(seat, isTeacherView) {
+      const errorMsg = document.getElementById("errorMsg");
       if (!globalBankData || !globalBankData.students || !globalBankData.students[seat]) {
-        showError("查無此座號的交易紀錄，請確認 Apps Script 已點選同步！");
+        errorMsg.textContent = "資料庫尚無資料，請先在試算表點選「一鍵同步所有資料」！";
+        errorMsg.classList.remove("hidden");
         return;
       }
 
-      // 驗證成功，顯示資料
-      const studentInfo = globalBankData.students[seat];
-      const studentHistory = (globalBankData.history && globalBankData.history[seat]) ? globalBankData.history[seat] : [];
+      currentLoggedInSeat = seat;
+      const stu = globalBankData.students[seat];
+      const cash = Number(stu.points ?? stu.total) || 0;
+      const stVal = Number(stu.stockValue) || 0;
+      const cadre = (stu.cadre || "").trim();
+      const assistant = (stu.assistant || "").trim();
 
       document.getElementById("studentSeat").textContent = `3班 ${seat} 號`;
-      document.getElementById("studentName").textContent = studentInfo.name || "學生";
-      document.getElementById("totalPoints").textContent = (Number(studentInfo.total) || 0).toLocaleString();
+      document.getElementById("studentName").textContent = stu.name;
+      document.getElementById("totalPoints").textContent = cash.toLocaleString();
+      document.getElementById("stockValue").textContent = stVal.toLocaleString();
+      document.getElementById("netWorth").textContent = (cash + stVal).toLocaleString();
 
-      // 渲染歷史紀錄表格
+      const roleLabels = [];
+      if (cadre) roleLabels.push(cadre);
+      if (assistant) roleLabels.push(`${assistant}小老師`);
+      const roleBadge = document.getElementById("studentRoleBadge");
+      if (roleLabels.length > 0) {
+        roleBadge.textContent = `🏅 ${roleLabels.join(" / ")}`;
+        roleBadge.classList.remove("hidden");
+      } else {
+        roleBadge.classList.add("hidden");
+      }
+
+      setupRolePermissions(seat, stu.name, isTeacherView ? "班長" : cadre, assistant);
+
+      const port = stu.portfolio || { "0050": 0, "2330": 0, "2603": 0, "2454": 0 };
+      const portGrid = document.getElementById("myPortfolioGrid");
+      portGrid.innerHTML = "";
+      ["0050", "2330", "2603", "2454"].forEach(code => {
+        portGrid.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-slate-800">
+            <div class="text-xs font-black text-slate-500">${code}</div>
+            <div class="text-xl font-black text-slate-900 mt-0.5">${port[code] || 0} <span class="text-xs">股</span></div>
+          </div>
+        `;
+      });
+
       const historyTable = document.getElementById("historyTable");
       historyTable.innerHTML = "";
+      let list = [];
+      if (globalBankData.history) {
+        if (Array.isArray(globalBankData.history)) {
+          if (Array.isArray(globalBankData.history[seat])) {
+            list = [...globalBankData.history[seat]].filter(Boolean).reverse();
+          } else {
+            list = globalBankData.history.filter(h => h && typeof h === 'object' && String(h.seat) === String(seat));
+          }
+        } else if (typeof globalBankData.history === 'object' && Array.isArray(globalBankData.history[seat])) {
+          list = [...globalBankData.history[seat]].filter(Boolean).reverse();
+        }
+      }
 
-      if (studentHistory.length === 0) {
+      if (list.length === 0) {
         historyTable.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-400">目前尚無交易紀錄</td></tr>`;
       } else {
-        // 反轉陣列，最新紀錄顯示在最上面
-        [...studentHistory].reverse().forEach(item => {
-          const isPositive = item.points >= 0;
-          const tr = document.createElement("tr");
-          tr.className = "hover:bg-amber-50/50 transition-colors";
-          tr.innerHTML = `
-            <td class="py-3 px-3 text-xs font-bold text-slate-400">${item.date}</td>
-            <td class="py-3 px-3 font-bold text-slate-800">${item.reason}</td>
-            <td class="py-3 px-3 text-right font-black ${isPositive ? 'text-emerald-600' : 'text-rose-500'}">
-              ${isPositive ? '+' : ''}${item.points}
-            </td>
+        list.forEach(item => {
+          const isPos = Number(item.points) >= 0;
+          historyTable.innerHTML += `
+            <tr>
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-400">${item.date || ''}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-800">${item.reason || ''}</td>
+              <td class="py-2.5 px-3 text-right font-black ${isPos ? 'text-emerald-600' : 'text-rose-500'}">${isPos ? '+' : ''}${item.points}</td>
+            </tr>
           `;
-          historyTable.appendChild(tr);
+        });
+      }
+      document.getElementById("resultSection").classList.remove("hidden");
+    }
+
+    // --- 🍎 老師總管理後台邏輯 ---
+    function toggleTeacherModal() {
+      document.getElementById("teacherLockBox").classList.toggle("hidden");
+    }
+
+    function unlockTeacherDashboard() {
+      const pwd = document.getElementById("teacherPwdInput").value.trim();
+      if (pwd !== TEACHER_PASSWORD) return alert("導師密碼錯誤！");
+      document.getElementById("teacherLockBox").classList.add("hidden");
+      document.getElementById("teacherDashboard").classList.remove("hidden");
+      renderTeacherRosterTable();
+      refreshTeacherQueues();
+    }
+
+    function switchTeacherQuickTab(tab) {
+      document.getElementById("tPanelHw").classList.toggle("hidden", tab !== "hw");
+      document.getElementById("tPanelExam").classList.toggle("hidden", tab !== "exam");
+      document.getElementById("tTabHw").className = tab === "hw" ? "bg-amber-400 text-slate-900 text-xs font-black px-3 py-1.5 rounded-xl" : "bg-slate-700 text-white text-xs font-black px-3 py-1.5 rounded-xl";
+      document.getElementById("tTabExam").className = tab === "exam" ? "bg-amber-400 text-slate-900 text-xs font-black px-3 py-1.5 rounded-xl" : "bg-slate-700 text-white text-xs font-black px-3 py-1.5 rounded-xl";
+    }
+
+    function formatSeatsWithNames(rawSeatsStr) {
+      if (!rawSeatsStr) return [];
+      const tokens = String(rawSeatsStr).split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+      return tokens.map(t => {
+        const num = parseInt(t, 10);
+        if (!isNaN(num) && globalBankData && globalBankData.students && globalBankData.students[String(num)]) {
+          return `${num}號 ${globalBankData.students[String(num)].name}`;
+        }
+        return t;
+      });
+    }
+
+    async function addToActiveMissingBoard(dateStr, subject, itemName, rawSeats, recorder) {
+      await fetch(`${BASE_DB_URL}/activeMissingBoard.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: dateStr,
+          subject: subject,
+          itemName: itemName,
+          rawSeats: rawSeats,
+          recorder: recorder,
+          createdAt: Date.now()
+        })
+      });
+    }
+
+    async function submitTeacherHomework() {
+      const subject = document.getElementById("tHwSubject").value;
+      const itemName = document.getElementById("tHwName").value.trim() || "未命名項目";
+      const seats = document.getElementById("tHwSeats").value.trim();
+      if (!seats) return alert("請輸入未交或缺考座號！");
+
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+
+      await addToActiveMissingBoard(today, subject, itemName, seats, "導師");
+
+      if (subject !== "回條/通知單" && subject !== "缺考補考") {
+        await fetch(`${BASE_DB_URL}/missingHomework.json`, {
+          method: "POST",
+          body: JSON.stringify({ date: today, subject, hwName: itemName, missingSeats: seats, assistant: "導師" })
         });
       }
 
-      resultSection.classList.remove("hidden");
+      document.getElementById("tHwName").value = "";
+      document.getElementById("tHwSeats").value = "";
+      alert(`✅ 已成功加入首頁公告欄與追討看板！`);
+      refreshTeacherQueues();
     }
 
-    function showError(msg) {
-      const errorMsg = document.getElementById("errorMsg");
-      errorMsg.textContent = msg;
-      errorMsg.classList.remove("hidden");
-      document.getElementById("resultSection").classList.add("hidden");
+    async function submitTeacherExamScores() {
+      let scores = {}, sum = 0, count = 0;
+      const absentSeats = [];
+
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const val = document.getElementById(`tscore_${i}`).value;
+        if (val !== "") {
+          const num = Number(val);
+          scores[i] = num;
+          sum += num;
+          count++;
+        } else {
+          absentSeats.push(i);
+        }
+      }
+      if (count === 0) return alert("請至少輸入一位同學的分數！");
+      const avg = Number((sum / count).toFixed(1));
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      const subject = document.getElementById("tExamSubject").value;
+      const examName = document.getElementById("tExamName").value.trim() || "日常測驗";
+
+      await fetch(`${BASE_DB_URL}/examScores.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: today,
+          subject: subject,
+          examName: examName,
+          average: avg,
+          assistant: "導師",
+          scores: scores
+        })
+      });
+
+      if (absentSeats.length > 0) {
+        const absentNames = formatSeatsWithNames(absentSeats.join(", ")).join("、");
+        if (confirm(`✅ 成績已送出（全班平均 ${avg} 分）！\n\n偵測到以下 ${absentSeats.length} 位同學留白（缺考）：\n【${absentNames}】\n\n是否要同步列入首頁與追討看板的「待補考名單」？`)) {
+          await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), "導師");
+        }
+      } else {
+        alert(`✅ 導師登分完成！全員到齊，全班平均 ${avg} 分（已送入待同步佇列，試算表同步後即連動 2603 股價）`);
+      }
+
+      refreshTeacherQueues();
+    }
+
+    async function renderActiveMissingBoard() {
+      const res = await fetch(`${BASE_DB_URL}/activeMissingBoard.json`);
+      cachedActiveMissing = (await res.json()) || {};
+      const keys = Object.keys(cachedActiveMissing);
+
+      const publicListEl = document.getElementById("publicMissingBoardList");
+      const publicCountEl = document.getElementById("publicMissingCount");
+      if (publicCountEl) {
+        publicCountEl.textContent = keys.length > 0 ? `共 ${keys.length} 項待完成` : "全班已交齊/考齊";
+        publicCountEl.className = keys.length > 0
+          ? "text-xs font-black bg-rose-600 text-white px-2.5 py-1 rounded-full"
+          : "text-xs font-black bg-emerald-600 text-white px-2.5 py-1 rounded-full";
+      }
+
+      if (publicListEl) {
+        if (keys.length === 0) {
+          publicListEl.innerHTML = `<div class="col-span-2 text-center py-3 text-emerald-700 font-black text-sm bg-emerald-50 border-2 border-emerald-300 rounded-2xl">🎉 太棒了！目前全班作業、回條與考試皆已全數完成！</div>`;
+        } else {
+          publicListEl.innerHTML = keys.map(k => {
+            const item = cachedActiveMissing[k];
+            const isExamMakeup = item.subject === "缺考補考";
+            const tagColor = isExamMakeup ? "bg-purple-600 text-white" : "bg-amber-300 text-slate-900";
+            const badgeColor = isExamMakeup ? "bg-purple-600 text-white" : "bg-rose-600 text-white";
+            const formattedList = formatSeatsWithNames(item.rawSeats);
+            const badges = formattedList.map(txt => `<span class="inline-block ${badgeColor} text-xs font-black px-2 py-0.5 rounded-lg">${txt}</span>`).join(" ");
+            return `
+              <div class="bg-white border-2 border-slate-800 p-3.5 rounded-2xl space-y-2 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black ${tagColor} border border-slate-800 px-2 py-0.5 rounded-lg">${item.subject}</span>
+                  <span class="text-[11px] font-bold text-slate-400">${item.date}</span>
+                </div>
+                <div class="font-black text-base text-slate-900">${item.itemName}</div>
+                <div class="flex flex-wrap gap-1.5 pt-1">${badges}</div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      const listEl = document.getElementById("missingBoardList");
+      if (!listEl) return;
+
+      if (keys.length === 0) {
+        listEl.innerHTML = `<div class="col-span-2 text-center py-4 text-emerald-300 font-black text-sm">🎉 太棒了！目前全班作業、回條與補考皆已全數完成！</div>`;
+        return;
+      }
+
+      listEl.innerHTML = keys.map(k => {
+        const item = cachedActiveMissing[k];
+        const isExamMakeup = item.subject === "缺考補考";
+        const tagColor = isExamMakeup ? "bg-purple-500 text-white" : "bg-amber-400 text-slate-900";
+        const badgeColor = isExamMakeup ? "bg-purple-600 text-white" : "bg-rose-600 text-white";
+        const formattedList = formatSeatsWithNames(item.rawSeats);
+        const badges = formattedList.map(txt => `<span class="inline-block ${badgeColor} text-xs font-black px-2 py-0.5 rounded-lg">${txt}</span>`).join(" ");
+
+        return `
+          <div class="bg-slate-900 border border-rose-400/50 p-3.5 rounded-xl flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black ${tagColor} px-2 py-0.5 rounded">${item.subject}</span>
+                <span class="text-[11px] text-slate-400">${item.date} (${item.recorder || '登記'})</span>
+              </div>
+              <div class="font-black text-base text-white mt-1.5">${item.itemName}</div>
+              <div class="flex flex-wrap gap-1.5 mt-2">${badges}</div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <button onclick="editMissingItem('${k}')" class="text-xs font-bold text-sky-300 hover:underline">✏️ 修改名單</button>
+              <button onclick="resolveMissingItem('${k}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">
+                ✅ 已全數完成
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function editMissingItem(key) {
+      const item = cachedActiveMissing[key];
+      if (!item) return;
+      const updated = prompt(`修改【${item.subject} - ${item.itemName}】尚未完成／補考的座號（逗號分隔）：`, item.rawSeats);
+      if (updated === null) return;
+      if (updated.trim() === "") {
+        return resolveMissingItem(key);
+      }
+      await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}/rawSeats.json`, {
+        method: "PUT",
+        body: JSON.stringify(updated.trim())
+      });
+      renderActiveMissingBoard();
+    }
+
+    async function resolveMissingItem(key) {
+      if (!confirm("確認此項目已全數收齊／補考完成並從首頁公告與追討看板移除嗎？")) return;
+      await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}.json`, { method: "DELETE" });
+      renderActiveMissingBoard();
+    }
+
+    function copyAllMissingToClipboard() {
+      const keys = Object.keys(cachedActiveMissing);
+      if (keys.length === 0) return alert("目前沒有任何缺交或補考項目喔！");
+      const lines = ["📢 【3班 今日作業 / 回條 / 待補考名單】"];
+      keys.forEach(k => {
+        const it = cachedActiveMissing[k];
+        const names = formatSeatsWithNames(it.rawSeats).join("、");
+        lines.push(`▪ [${it.subject}] ${it.itemName}：${names}`);
+      });
+      lines.push("請以上同學記得準時補交與完成補考！");
+      navigator.clipboard.writeText(lines.join("\n"));
+      alert("✅ 已複製完整催繳與補考名單！您可以直接到 LINE 群組按貼上發送。");
+    }
+
+    function openProjectorModal() {
+      const keys = Object.keys(cachedActiveMissing);
+      const contentEl = document.getElementById("projectorContent");
+      if (keys.length === 0) {
+        contentEl.innerHTML = `<div class="col-span-2 text-center py-20 text-4xl font-black text-emerald-400">🎉 全班作業、回條與補考皆已全數完成！</div>`;
+      } else {
+        contentEl.innerHTML = keys.map(k => {
+          const it = cachedActiveMissing[k];
+          const isExamMakeup = it.subject === "缺考補考";
+          const tagColor = isExamMakeup ? "bg-purple-500 text-white" : "bg-amber-400 text-slate-900";
+          const badgeColor = isExamMakeup ? "bg-purple-600 text-white" : "bg-rose-600 text-white";
+          const names = formatSeatsWithNames(it.rawSeats).map(n => `<span class="${badgeColor} px-3 py-1 rounded-xl text-2xl font-black">${n}</span>`).join(" ");
+          return `
+            <div class="bg-slate-900 border-4 border-amber-400 p-6 rounded-3xl space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="${tagColor} font-black px-3 py-1 rounded-xl text-lg">${it.subject}</span>
+                <span class="text-slate-400 font-bold">${it.date}</span>
+              </div>
+              <div class="text-3xl font-black text-white">${it.itemName}</div>
+              <div class="flex flex-wrap gap-2.5 pt-2">${names}</div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("projectorModal").classList.remove("hidden");
+    }
+
+    function renderTeacherRosterTable() {
+      const tbody = document.getElementById("teacherRosterTable");
+      tbody.innerHTML = "";
+      if (!globalBankData || !globalBankData.students) return;
+
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const s = String(i);
+        const stu = globalBankData.students[s];
+        if (!stu) continue;
+        const cash = Number(stu.points ?? stu.total) || 0;
+        const stVal = Number(stu.stockValue) || 0;
+        const p = stu.portfolio || {};
+        const dutyText = [stu.cadre, stu.assistant ? `${stu.assistant}小老師` : ""].filter(Boolean).join(" / ") || "-";
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-amber-50">
+            <td class="py-2 px-2">${i}</td>
+            <td class="py-2 px-2">${stu.name}</td>
+            <td class="py-2 px-2 text-xs text-sky-700">${dutyText}</td>
+            <td class="py-2 px-2 text-right">${cash.toLocaleString()}</td>
+            <td class="py-2 px-2 text-center text-xs text-slate-500">${p["0050"]||0} / ${p["2330"]||0} / ${p["2603"]||0} / ${p["2454"]||0}</td>
+            <td class="py-2 px-2 text-right text-amber-700">${(cash + stVal).toLocaleString()}</td>
+            <td class="py-2 px-2 text-center">
+              <button onclick="inspectStudentAsTeacher('${s}')" class="bg-slate-800 text-amber-300 text-xs px-2.5 py-1 rounded-lg">查存摺</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function inspectStudentAsTeacher(seat) {
+      renderStudentAccount(seat, true);
+      document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function refreshTeacherQueues() {
+      await renderActiveMissingBoard();
+
+      const orderRes = await fetch(`${BASE_DB_URL}/stockOrders.json`);
+      const orders = await orderRes.json();
+      const orderListEl = document.getElementById("pendingOrdersList");
+      if (!orders) {
+        document.getElementById("pendingOrderCount").textContent = "0 筆";
+        orderListEl.innerHTML = "<div class='text-slate-400'>目前無待撮合委託單</div>";
+      } else {
+        const keys = Object.keys(orders);
+        document.getElementById("pendingOrderCount").textContent = `${keys.length} 筆`;
+        orderListEl.innerHTML = keys.map(k => {
+          const o = orders[k];
+          return `<div class="bg-slate-700/70 px-2.5 py-1 rounded">• <b>${o.seat}號</b> ${o.action === 'BUY' ? '🔴買進' : '🟢賣出'} <b>${o.stockCode}</b> ${o.shares}股</div>`;
+        }).join("");
+      }
+
+      const endpoints = [
+        { path: "examScores", label: "📝 小考成績" },
+        { path: "missingHomework", label: "📚 缺交作業" },
+        { path: "disciplineReports", label: "📋 上課秩序" },
+        { path: "dutyRatings", label: "🧹 幹部評級" },
+        { path: "attendanceReports", label: "🏃 出缺席" },
+        { path: "teacherPenalties", label: "⚖️ 導師考核扣點" }
+      ];
+      let totalReports = 0;
+      let html = "";
+      for (const ep of endpoints) {
+        const res = await fetch(`${BASE_DB_URL}/${ep.path}.json`);
+        const data = await res.json();
+        if (data) {
+          const cnt = Object.keys(data).length;
+          totalReports += cnt;
+          html += `<div class="bg-slate-700/70 px-2.5 py-1 rounded">• ${ep.label}：<b>${cnt} 筆</b> 待匯入</div>`;
+        }
+      }
+      document.getElementById("pendingReportCount").textContent = `${totalReports} 筆`;
+      document.getElementById("pendingReportsList").innerHTML = totalReports > 0 ? html : "<div class='text-slate-400'>目前無待匯入回報</div>";
+      renderCadreAuditPanel();
+    }
+
+    async function logCadreSubmission(seat, taskName) {
+      if (!seat) return;
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+      const timeStr = now.toTimeString().slice(0, 5);
+      await fetch(`${BASE_DB_URL}/dailySubmissions/${todayKey}/${seat}.json`, {
+        method: "PUT",
+        body: JSON.stringify({ time: timeStr, task: taskName })
+      });
+    }
+
+    async function renderCadreAuditPanel() {
+      const grid = document.getElementById("cadreAuditGrid");
+      if (!grid || !globalBankData || !globalBankData.students) return;
+
+      const todayKey = new Date().toISOString().slice(0, 10);
+      document.getElementById("auditDateTag").textContent = `檢核日期：${todayKey}`;
+
+      const subRes = await fetch(`${BASE_DB_URL}/dailySubmissions/${todayKey}.json`);
+      const submissions = (await subRes.json()) || {};
+
+      grid.innerHTML = "";
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const s = String(i);
+        const stu = globalBankData.students[s];
+        if (!stu) continue;
+
+        const cadre = (stu.cadre || "").trim();
+        const assistant = (stu.assistant || "").trim();
+        if (!cadre && !assistant) continue;
+
+        const roleText = [cadre, assistant ? `${assistant}小老師` : ""].filter(Boolean).join(" / ");
+        const subInfo = submissions[s];
+        const statusBadge = subInfo
+          ? `<span class="text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">🟢 今日已登 (${subInfo.time})</span>`
+          : `<span class="text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full">🔴 今日未登記</span>`;
+
+        grid.innerHTML += `
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-black text-sm text-white">${i}號 ${stu.name}</div>
+                <div class="text-xs text-amber-300 font-bold">${roleText}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800">
+              <button onclick="penalizeCadre('${s}', '${stu.name}', '${roleText}', -50, '漏登每日工作一次')" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black py-1 rounded-lg">
+                漏登 -50
+              </button>
+              <button onclick="penalizeCadre('${s}', '${stu.name}', '${roleText}', -200, '幹部/小老師不負責')" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black py-1 rounded-lg">
+                不負責 -200
+              </button>
+              <button onclick="customPenalizeCadre('${s}', '${stu.name}', '${roleText}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-black px-2.5 py-1 rounded-lg">
+                自訂
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function penalizeCadre(seat, name, roleText, points, reasonTag) {
+      if (!confirm(`確定要對【${seat}號 ${name}（${roleText}）】執行「${reasonTag}」(${points > 0 ? '+' : ''}${points} 點) 嗎？`)) return;
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      await fetch(`${BASE_DB_URL}/teacherPenalties.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: today,
+          seat: seat,
+          reason: `導師考核：${roleText} - ${reasonTag}`,
+          points: points
+        })
+      });
+      alert(`✅ 已開立考核單！待試算表按「一鍵同步所有資料」後，將立即從 ${seat}號 ${name} 帳戶扣款！`);
+      refreshTeacherQueues();
+    }
+
+    function customPenalizeCadre(seat, name, roleText) {
+      const ptsStr = prompt(`請輸入要對【${seat}號 ${name}】加減的點數（扣點請加負號，例如 -100）：`, "-100");
+      if (ptsStr === null) return;
+      const pts = Number(ptsStr);
+      if (isNaN(pts) || pts === 0) return alert("請輸入有效的非零數字！");
+      const reason = prompt("請輸入考核事由：", "未確實完成每日登記工作");
+      if (!reason) return;
+      penalizeCadre(seat, name, roleText, pts, reason);
+    }
+
+    function setupRolePermissions(seat, name, cadre, assistant) {
+      const station = document.getElementById("dutyStationCard");
+      const allTabs = ["tabDiscipline", "tabAttendance", "tabCleaning", "tabDailyDuty", "tabLunch", "tabExam", "tabHomework"];
+      station.classList.add("hidden");
+      allTabs.forEach(id => document.getElementById(id).classList.add("hidden"));
+
+      const isLeader = (cadre === "班長");
+      const canDiscipline = isLeader || cadre.includes("風紀");
+      const canAttendance = isLeader || cadre.includes("副班長");
+      const canCleaning   = isLeader || cadre.includes("衛生") || cadre.includes("保健");
+      const canDailyDuty  = isLeader || cadre.includes("衛生");
+      const canLunch      = isLeader || cadre.includes("食勤");
+      const canExamAndHw  = isLeader || cadre.includes("學藝") || assistant !== "";
+
+      if (!canDiscipline && !canAttendance && !canCleaning && !canDailyDuty && !canLunch && !canExamAndHw) return;
+
+      const identityStr = `${seat}號 ${name}`;
+      document.getElementById("discRecorder").value = identityStr;
+      document.getElementById("examAssistant").value = identityStr;
+      document.getElementById("hwAssistant").value = identityStr;
+
+      const examSubSel = document.getElementById("examSubject");
+      const hwSubSel = document.getElementById("hwSubject");
+      if (!isLeader && !cadre.includes("學藝") && assistant !== "") {
+        [examSubSel, hwSubSel].forEach(sel => {
+          if (![...sel.options].some(o => o.value === assistant)) {
+            const opt = document.createElement("option");
+            opt.value = assistant;
+            opt.textContent = assistant;
+            sel.appendChild(opt);
+          }
+          sel.value = assistant;
+          sel.disabled = true;
+        });
+      } else {
+        examSubSel.disabled = false;
+        hwSubSel.disabled = false;
+      }
+
+      station.classList.remove("hidden");
+      const enabledTabs = [];
+      if (canDiscipline) { document.getElementById("tabDiscipline").classList.remove("hidden"); enabledTabs.push("discipline"); }
+      if (canAttendance) { document.getElementById("tabAttendance").classList.remove("hidden"); enabledTabs.push("attendance"); }
+      if (canCleaning)   { document.getElementById("tabCleaning").classList.remove("hidden");   enabledTabs.push("cleaning"); }
+      if (canDailyDuty)  { document.getElementById("tabDailyDuty").classList.remove("hidden");  enabledTabs.push("dailyDuty"); }
+      if (canLunch)      { document.getElementById("tabLunch").classList.remove("hidden");      enabledTabs.push("lunch"); }
+      if (canExamAndHw)  {
+        document.getElementById("tabExam").classList.remove("hidden");
+        document.getElementById("tabHomework").classList.remove("hidden");
+        enabledTabs.push("exam");
+      }
+
+      if (enabledTabs.length > 0) switchTab(enabledTabs[0]);
+    }
+
+    function switchTab(tab) {
+      ["panelDiscipline", "panelAttendance", "panelRating", "panelExam", "panelHomework"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      const tabMap = {
+        discipline: "tabDiscipline", attendance: "tabAttendance", cleaning: "tabCleaning",
+        dailyDuty: "tabDailyDuty", lunch: "tabLunch", exam: "tabExam", homework: "tabHomework"
+      };
+      for (const k in tabMap) {
+        const btn = document.getElementById(tabMap[k]);
+        if (!btn.classList.contains("hidden")) {
+          btn.className = k === tab
+            ? "py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-slate-800 text-amber-300"
+            : "py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-white border-2 border-slate-800 text-slate-800";
+        }
+      }
+
+      if (tab === "discipline") document.getElementById("panelDiscipline").classList.remove("hidden");
+      else if (tab === "attendance") document.getElementById("panelAttendance").classList.remove("hidden");
+      else if (tab === "exam") document.getElementById("panelExam").classList.remove("hidden");
+      else if (tab === "homework") document.getElementById("panelHomework").classList.remove("hidden");
+      else if (["cleaning", "dailyDuty", "lunch"].includes(tab)) {
+        currentRatingCategory = tab;
+        const titles = {
+          cleaning: "🧹 每週打掃工作評級（將寫入「當週紀錄表」C 欄）",
+          dailyDuty: "🧽 每日值日生表現評級（將寫入「當週紀錄表」D 欄）",
+          lunch: "🍱 每週午餐服務隊評級（將寫入「當週紀錄表」E 欄）"
+        };
+        document.getElementById("ratingTitle").textContent = titles[tab];
+        buildRatingGrid();
+        document.getElementById("panelRating").classList.remove("hidden");
+      }
+    }
+
+    function buildRatingGrid() {
+      const grid = document.getElementById("ratingGrid");
+      grid.innerHTML = "";
+      if (!globalBankData || !globalBankData.students) return;
+
+      const optionsHtml = currentRatingCategory === "cleaning"
+        ? `<option value="">-- 略過 --</option>
+           <option value="優">🌟 優 (+200點)</option>
+           <option value="中">👍 中 (+100點)</option>
+           <option value="差">⚠️ 差 (+50點)</option>
+           <option value="極差">❌ 極差 (-200點)</option>`
+        : (currentRatingCategory === "lunch"
+          ? `<option value="">-- 略過 --</option>
+             <option value="優">🌟 優 (+250點)</option>
+             <option value="差">❌ 差 (-100點)</option>`
+          : `<option value="">-- 略過 --</option>
+             <option value="優">🌟 優 (+100點)</option>
+             <option value="差">❌ 差 (-100點)</option>`);
+
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const stu = globalBankData.students[String(i)];
+        const name = stu ? stu.name : `${i}號`;
+        grid.innerHTML += `
+          <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border">
+            <span class="font-bold text-xs">${i}號 ${name}</span>
+            <select id="rate_${i}" class="border border-slate-400 rounded px-2 py-0.5 text-xs font-bold bg-amber-50/50">
+              ${optionsHtml}
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    async function submitDutyRatings() {
+      const ratings = {};
+      let count = 0;
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const val = document.getElementById(`rate_${i}`).value;
+        if (val) {
+          ratings[i] = val;
+          count++;
+        }
+      }
+      if (count === 0) return alert("請至少幫一位負責同學選擇評級！");
+
+      await fetch(`${BASE_DB_URL}/dutyRatings.json`, {
+        method: "POST",
+        body: JSON.stringify({ category: currentRatingCategory, ratings, recorder: currentLoggedInSeat })
+      });
+      await logCadreSubmission(currentLoggedInSeat, currentRatingCategory);
+      alert(`✅ 已送出 ${count} 位同學的評級！待老師在試算表按「一鍵同步」後將自動填入當週紀錄表！`);
+    }
+
+    function buildAttendanceGrid(studentsObj) {
+      const grid = document.getElementById("attendanceGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const stu = studentsObj[String(i)];
+        const name = stu ? stu.name : `${i}號`;
+        grid.innerHTML += `
+          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border">
+            <span class="font-bold text-xs">${i}號 ${name}</span>
+            <select id="att_${i}" class="border border-slate-400 rounded px-1.5 py-0.5 text-xs font-bold">
+              <option value="準時">準時</option>
+              <option value="遲到">⚠️ 遲到 (+1天)</option>
+              <option value="假">請假 (假)</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    async function submitAttendanceReport() {
+      const records = {};
+      let abnormalCount = 0;
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const val = document.getElementById(`att_${i}`).value;
+        if (val !== "準時") {
+          records[i] = val;
+          abnormalCount++;
+        }
+      }
+      const dateRaw = document.getElementById("attDate").value;
+      const dateTag = dateRaw ? dateRaw.slice(5).replace("-", "/") : "";
+
+      await fetch(`${BASE_DB_URL}/attendanceReports.json`, {
+        method: "POST",
+        body: JSON.stringify({ dateTag, records, recorder: currentLoggedInSeat })
+      });
+      await logCadreSubmission(currentLoggedInSeat, "出缺席登記");
+      alert(abnormalCount === 0
+        ? "✅ 今日全班準時！已送出出缺席紀錄。"
+        : `✅ 已送出今日 ${abnormalCount} 筆遲到/請假紀錄，同步後將自動更新當週紀錄表 K 欄！`);
+    }
+
+    async function submitStockOrder() {
+      if (!currentLoggedInSeat) return;
+      const action = document.getElementById("orderAction").value;
+      const stockCode = document.getElementById("orderStock").value;
+      const shares = Number(document.getElementById("orderShares").value);
+      if (shares <= 0) return alert("股數必須大於 0");
+
+      await fetch(`${BASE_DB_URL}/stockOrders.json`, {
+        method: "POST",
+        body: JSON.stringify({ seat: currentLoggedInSeat, action, stockCode, shares, timestamp: Date.now() })
+      });
+      const fb = document.getElementById("orderFeedback");
+      fb.textContent = `✅ 委託單已送出！(${action === 'BUY' ? '買進' : '賣出'} ${stockCode} ${shares} 股，待老師在試算表點選「一鍵同步所有資料」後撮合生效)`;
+      fb.classList.remove("hidden");
+    }
+
+    function buildDisciplineForm() {
+      const container = document.getElementById("periodsContainer");
+      const names = ["第一節", "第二節", "第三節", "第四節", "第五節", "第六節", "第七節", "第八節"];
+      names.forEach((p, idx) => {
+        container.innerHTML += `
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg border">
+            <span class="font-bold text-sm">${p}</span>
+            <div class="flex gap-2 text-xs font-bold">
+              <label><input type="radio" name="p_${idx}" value="優"> 優</label>
+              <label><input type="radio" name="p_${idx}" value="良好" checked> 良好</label>
+              <label><input type="radio" name="p_${idx}" value="普通"> 普通</label>
+              <label><input type="radio" name="p_${idx}" value="差"> 差</label>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function submitDisciplineReport() {
+      let counts = { "優": 0, "良好": 0, "普通": 0, "差": 0 };
+      for (let i = 0; i < 8; i++) {
+        const val = document.querySelector(`input[name="p_${i}"]:checked`).value;
+        counts[val]++;
+      }
+      const dateStr = document.getElementById("discDate").value.replace(/-/g, "/");
+      const recorder = document.getElementById("discRecorder").value || "風紀股長";
+      const missingHw = document.getElementById("discMissingHw").value.trim();
+
+      await fetch(`${BASE_DB_URL}/disciplineReports.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: dateStr, excellent: counts["優"], good: counts["良好"],
+          normal: counts["普通"], bad: counts["差"],
+          noonViolation: document.getElementById("discNoon").value.trim(),
+          lateSeats: document.getElementById("discLate").value.trim(),
+          note: document.getElementById("discNote").value.trim(),
+          recorder: recorder
+        })
+      });
+
+      if (missingHw) {
+        await fetch(`${BASE_DB_URL}/missingHomework.json`, {
+          method: "POST",
+          body: JSON.stringify({ date: dateStr, subject: "各科彙整", hwName: "上課秩序表登記未交", missingSeats: missingHw, assistant: recorder })
+        });
+        await addToActiveMissingBoard(dateStr, "各科彙整", "上課秩序表未交作業", missingHw, recorder);
+        await renderActiveMissingBoard();
+      }
+      await logCadreSubmission(currentLoggedInSeat, "上課秩序表");
+      alert("✅ 今日《上課秩序紀錄表》已成功送出至後台！");
+    }
+
+    function buildScoreGridInto(containerId, inputPrefix) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      const validSeats = [];
+      for (let i = 1; i <= 28; i++) {
+        if (i !== 11) validSeats.push(i);
+      }
+
+      validSeats.forEach((seatNum, idx) => {
+        const nextSeat = validSeats[idx + 1] || null;
+        grid.innerHTML += `
+          <div class="flex items-center gap-1 bg-white p-1.5 rounded border">
+            <span class="text-xs font-black w-8">${seatNum}號</span>
+            <input type="number" id="${inputPrefix}_${seatNum}" min="0" max="100"
+              onkeydown="handleScoreEnter(event, '${inputPrefix}', ${nextSeat})"
+              class="w-full text-sm font-bold text-center border-b border-slate-400 focus:outline-none focus:bg-amber-100">
+          </div>
+        `;
+      });
+    }
+
+    function handleScoreEnter(event, prefix, nextSeat) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (nextSeat) {
+          const nextInput = document.getElementById(`${prefix}_${nextSeat}`);
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.select();
+          }
+        }
+      }
+    }
+
+    async function submitExamScores() {
+      let scores = {}, sum = 0, count = 0;
+      const absentSeats = [];
+
+      for (let i = 1; i <= 28; i++) {
+        if (i === 11) continue;
+        const val = document.getElementById(`score_${i}`).value;
+        if (val !== "") {
+          const num = Number(val);
+          scores[i] = num;
+          sum += num;
+          count++;
+        } else {
+          absentSeats.push(i);
+        }
+      }
+      if (count === 0) return alert("請至少輸入一位同學的分數！");
+      const avg = Number((sum / count).toFixed(1));
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      const subject = document.getElementById("examSubject").value;
+      const examName = document.getElementById("examName").value.trim() || "日常小考";
+      const assistant = document.getElementById("examAssistant").value || "小老師";
+
+      await fetch(`${BASE_DB_URL}/examScores.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: today,
+          subject: subject,
+          examName: examName,
+          average: avg,
+          assistant: assistant,
+          scores: scores
+        })
+      });
+
+      if (absentSeats.length > 0) {
+        const absentNames = formatSeatsWithNames(absentSeats.join(", ")).join("、");
+        if (confirm(`✅ 成績送出成功（全班平均 ${avg} 分）！\n\n偵測到以下 ${absentSeats.length} 位同學留白（缺考）：\n【${absentNames}】\n\n是否要將缺考名單同步公布至首頁「補考公告欄」？`)) {
+          await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), assistant);
+          await renderActiveMissingBoard();
+        }
+      } else {
+        alert(`✅ 成績送出成功！全員到齊，全班平均 ${avg} 分，已同步影響 2603 學霸績優股！`);
+      }
+
+      await logCadreSubmission(currentLoggedInSeat, "小考登分");
+    }
+
+    async function submitHomeworkReport() {
+      const seats = document.getElementById("hwMissingSeats").value.trim();
+      if (!seats) return alert("請輸入缺交座號（若全班皆交則無需登錄）！");
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      const subject = document.getElementById("hwSubject").value;
+      const hwName = document.getElementById("hwName").value.trim() || "日常作業";
+      const assistant = document.getElementById("hwAssistant").value || "小老師";
+
+      await fetch(`${BASE_DB_URL}/missingHomework.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: today,
+          subject: subject,
+          hwName: hwName,
+          missingSeats: seats,
+          assistant: assistant
+        })
+      });
+      await addToActiveMissingBoard(today, subject, hwName, seats, assistant);
+      await renderActiveMissingBoard();
+      await logCadreSubmission(currentLoggedInSeat, "缺交作業登記");
+      alert("✅ 缺交作業名單已送出，並同步顯示於首頁公告欄與連動 2454 股價！");
     }
   </script>
 </body>
