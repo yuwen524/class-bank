@@ -1369,7 +1369,7 @@
         : `✅ 已送出今日 ${abnormalCount} 筆遲到/請假紀錄，同步後將自動更新當週紀錄表 K 欄！`);
     }
 
-    async function submitStockOrder() {
+  async function submitStockOrder() {
       if (!currentLoggedInSeat) return;
       const action = document.getElementById("orderAction").value;
       const stockCode = document.getElementById("orderStock").value;
