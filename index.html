@@ -90,8 +90,8 @@
           </select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼：</label>
-          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字密碼" maxlength="4" onkeydown="if(event.key==='Enter') queryStudent()" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
+<label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼：</label>
+          <input type="password" id="passwordInput" placeholder="預設密碼為身分證後4碼" onkeydown="if(event.key==='Enter') queryStudent()" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
         </div>
       </div>
       <button onclick="queryStudent()" class="snoopy-btn w-full py-3.5 rounded-xl font-black text-lg text-slate-900 flex items-center justify-center gap-2 mt-5">
@@ -704,11 +704,13 @@
         return;
       }
 
-      // 優先讀取試算表「學生名冊」H 欄同步過來的密碼（自動補零至4碼）
+      // 優先讀取試算表「學生名冊」H 欄密碼（若為純數字且少於4碼才補零，自設密碼則原樣比對）
       const sheetPwdRaw = globalBankData?.students?.[seat]?.password;
-      const correctPwd = (sheetPwdRaw !== undefined && String(sheetPwdRaw).trim() !== "")
-        ? String(sheetPwdRaw).trim().padStart(4, "0")
-        : studentPasswords[seat];
+      let correctPwd = studentPasswords[seat];
+      if (sheetPwdRaw !== undefined && String(sheetPwdRaw).trim() !== "") {
+        const cleanPwd = String(sheetPwdRaw).trim();
+        correctPwd = /^\d{1,3}$/.test(cleanPwd) ? cleanPwd.padStart(4, "0") : cleanPwd;
+      }
 
       if (pwd !== correctPwd) {
         errorMsg.textContent = "座號或密碼錯誤，請確認密碼！";
