@@ -90,8 +90,8 @@
           </select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼（身分證末 4 碼）：</label>
-          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字" maxlength="4" onkeydown="if(event.key==='Enter') queryStudent()" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
+          <label class="block text-sm font-bold text-slate-700 mb-2">請輸入密碼：</label>
+          <input type="password" id="passwordInput" placeholder="請輸入 4 位數字密碼" maxlength="4" onkeydown="if(event.key==='Enter') queryStudent()" class="w-full bg-slate-50 border-2 border-slate-800 rounded-xl px-4 py-3 font-bold text-slate-800">
         </div>
       </div>
       <button onclick="queryStudent()" class="snoopy-btn w-full py-3.5 rounded-xl font-black text-lg text-slate-900 flex items-center justify-center gap-2 mt-5">
@@ -111,7 +111,7 @@
           <button onclick="refreshTeacherQueues()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-3 py-2 rounded-xl">
             <i class="fa-solid fa-rotate"></i> 重新整理全部資料
           </button>
-          <button onclick="document.getElementById('teacherDashboard').classList.add('hidden')" class="bg-slate-700 hover:bg-slate-600 text-xs font-black px-3 py-2 rounded-xl">
+          <button onclick="document.getElementById('teacherDashboard').classList.add('hidden'); renderActiveMissingBoard();" class="bg-slate-700 hover:bg-slate-600 text-xs font-black px-3 py-2 rounded-xl">
             關閉後台
           </button>
         </div>
@@ -124,7 +124,7 @@
             <h4 class="font-black text-lg text-rose-300 flex items-center gap-2">
               <i class="fa-solid fa-bullhorn text-amber-400"></i> 缺交作業 / 回條 / 補考即時追討看板
             </h4>
-            <p class="text-xs text-rose-200/80">含登分留白自動抓出的缺考名單；點選「已全數完成」會同步撤下首頁公告</p>
+            <p class="text-xs text-rose-200/80">登分留白自動上榜；補考後直接點「📝 補登分數」即可自動併入原紀錄並撤下公告</p>
           </div>
           <div class="flex gap-2">
             <button onclick="copyAllMissingToClipboard()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-black px-3 py-1.5 rounded-xl">
@@ -222,7 +222,7 @@
           </div>
           <div id="teacherExamGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
           <button onclick="submitTeacherExamScores()" class="snoopy-btn w-full py-2.5 rounded-xl font-black text-sm text-slate-900">
-            🚀 送出全班成績（同步偵測缺考並連動 2603 股價）
+            🚀 送出全班成績（缺考自動上首頁公告欄）
           </button>
         </div>
       </div>
@@ -377,7 +377,7 @@
           </button>
         </div>
 
-        <!-- Tab 2: 副班長每日出缺席登記（含公假照領全勤） -->
+        <!-- Tab 2: 副班長每日出缺席登記 -->
         <div id="panelAttendance" class="hidden space-y-4 bg-white p-4 rounded-2xl border-2 border-slate-800">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <span class="text-xs font-black text-slate-700">勾選今日出缺席狀態（🏅 公假仍照常計算當週全勤獎金）：</span>
@@ -440,7 +440,7 @@
 
           <div id="examScoreGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto p-2 bg-slate-50 rounded-xl border"></div>
           <button onclick="submitExamScores()" class="snoopy-btn w-full py-3 rounded-xl font-black text-slate-900">
-            🚀 送出全班小考成績
+            🚀 送出全班小考成績（缺考自動上首頁公告欄）
           </button>
         </div>
 
@@ -561,13 +561,14 @@
   </div>
 
   <script>
+    // 備用密碼（優先使用試算表「學生名冊」H 欄同步過來的密碼）
     const studentPasswords = {
       "1": "8275", "2": "1267", "3": "0171", "4": "3735", "5": "9712",
       "6": "9909", "7": "0073", "8": "0596", "9": "0895", "10": "4563",
       "12": "9696", "13": "9730", "14": "0779", "15": "7376", "16": "7457",
       "17": "7233", "18": "6138", "19": "9873", "20": "4122", "21": "6889",
-      "22": "3253318687", "23": "0172", "24": "6487", "25": "0740", "26": "6601",
-      "27": "013579", "28": "6692"
+      "22": "5953", "23": "0172", "24": "6487", "25": "0740", "26": "6601",
+      "27": "6049", "28": "6692"
     };
     const TEACHER_PASSWORD = "803888";
     const BASE_DB_URL = "https://my-class-bank-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -697,8 +698,20 @@
       const errorMsg = document.getElementById("errorMsg");
       errorMsg.classList.add("hidden");
 
-      if (!seat || studentPasswords[seat] !== pwd) {
-        errorMsg.textContent = "座號或密碼錯誤，請確認身分證末 4 碼！";
+      if (!seat) {
+        errorMsg.textContent = "請先選擇座號！";
+        errorMsg.classList.remove("hidden");
+        return;
+      }
+
+      // 優先讀取試算表「學生名冊」H 欄同步過來的密碼（自動補零至4碼）
+      const sheetPwdRaw = globalBankData?.students?.[seat]?.password;
+      const correctPwd = (sheetPwdRaw !== undefined && String(sheetPwdRaw).trim() !== "")
+        ? String(sheetPwdRaw).trim().padStart(4, "0")
+        : studentPasswords[seat];
+
+      if (pwd !== correctPwd) {
+        errorMsg.textContent = "座號或密碼錯誤，請確認密碼！";
         errorMsg.classList.remove("hidden");
         return;
       }
@@ -781,6 +794,7 @@
         });
       }
       document.getElementById("resultSection").classList.remove("hidden");
+      renderActiveMissingBoard();
     }
 
     // --- 🍎 老師總管理後台邏輯 ---
@@ -816,7 +830,7 @@
       });
     }
 
-    async function addToActiveMissingBoard(dateStr, subject, itemName, rawSeats, recorder) {
+    async function addToActiveMissingBoard(dateStr, subject, itemName, rawSeats, recorder, examMeta = null) {
       await fetch(`${BASE_DB_URL}/activeMissingBoard.json`, {
         method: "POST",
         body: JSON.stringify({
@@ -825,6 +839,7 @@
           itemName: itemName,
           rawSeats: rawSeats,
           recorder: recorder,
+          examMeta: examMeta,
           createdAt: Date.now()
         })
       });
@@ -852,10 +867,46 @@
       refreshTeacherQueues();
     }
 
+    // 判斷目前登入者是否有「補登分數 / 消除缺交」權限（導師、班長、學藝、小老師）
+    function canManageMissingBoard() {
+      if (document.getElementById("teacherDashboard") && !document.getElementById("teacherDashboard").classList.contains("hidden")) {
+        return true;
+      }
+      if (!currentLoggedInSeat || !globalBankData?.students?.[currentLoggedInSeat]) return false;
+      const stu = globalBankData.students[currentLoggedInSeat];
+      const cadre = (stu.cadre || "").trim();
+      const assistant = (stu.assistant || "").trim();
+      return cadre === "班長" || cadre.includes("學藝") || assistant !== "";
+    }
+
+    // 單一學生補交作業／回條銷號
+    async function removeSingleSeat(key) {
+      const item = cachedActiveMissing[key];
+      if (!item) return;
+      const remaining = String(item.rawSeats || "").split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+      const seatInput = prompt(`【單人補交銷號】${item.subject} - ${item.itemName}\n目前未交座號：${remaining.join(", ")}\n\n請輸入已完成補交的「座號」：`, remaining.length === 1 ? remaining[0] : "");
+      if (seatInput === null) return;
+      const targetSeat = String(parseInt(seatInput.trim(), 10));
+      if (!targetSeat || isNaN(Number(targetSeat))) return alert("請輸入有效的座號數字！");
+
+      const updatedList = remaining.filter(s => String(parseInt(s, 10)) !== targetSeat);
+      if (updatedList.length === 0) {
+        await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}.json`, { method: "DELETE" });
+      } else {
+        await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}/rawSeats.json`, {
+          method: "PUT",
+          body: JSON.stringify(updatedList.join(", "))
+        });
+      }
+      alert(`✅ 已將 ${targetSeat} 號從「${item.itemName}」未交名單中消除！`);
+      renderActiveMissingBoard();
+    }
+
     async function renderActiveMissingBoard() {
       const res = await fetch(`${BASE_DB_URL}/activeMissingBoard.json`);
       cachedActiveMissing = (await res.json()) || {};
       const keys = Object.keys(cachedActiveMissing);
+      const hasPerm = canManageMissingBoard();
 
       const publicListEl = document.getElementById("publicMissingBoardList");
       const publicCountEl = document.getElementById("publicMissingCount");
@@ -877,6 +928,16 @@
             const badgeColor = isExamMakeup ? "bg-purple-600 text-white" : "bg-rose-600 text-white";
             const formattedList = formatSeatsWithNames(item.rawSeats);
             const badges = formattedList.map(txt => `<span class="inline-block ${badgeColor} text-xs font-black px-2 py-0.5 rounded-lg">${txt}</span>`).join(" ");
+
+            const actionBtns = hasPerm ? `
+              <div class="flex flex-wrap justify-end gap-1.5 pt-2 border-t border-slate-200 mt-1">
+                ${isExamMakeup
+                  ? `<button onclick="enterMakeupScore('${k}')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">📝 補登分數</button>`
+                  : `<button onclick="removeSingleSeat('${k}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">✅ 單人銷號</button>`
+                }
+                <button onclick="resolveMissingItem('${k}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">全部完成</button>
+              </div>` : "";
+
             return `
               <div class="bg-white border-2 border-slate-800 p-3.5 rounded-2xl space-y-2 shadow-sm">
                 <div class="flex items-center justify-between gap-2">
@@ -885,6 +946,7 @@
                 </div>
                 <div class="font-black text-base text-slate-900">${item.itemName}</div>
                 <div class="flex flex-wrap gap-1.5 pt-1">${badges}</div>
+                ${actionBtns}
               </div>
             `;
           }).join("");
@@ -907,6 +969,10 @@
         const formattedList = formatSeatsWithNames(item.rawSeats);
         const badges = formattedList.map(txt => `<span class="inline-block ${badgeColor} text-xs font-black px-2 py-0.5 rounded-lg">${txt}</span>`).join(" ");
 
+        const makeupBtn = isExamMakeup
+          ? `<button onclick="enterMakeupScore('${k}')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">📝 補登分數</button>`
+          : `<button onclick="removeSingleSeat('${k}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">✅ 單人銷號</button>`;
+
         return `
           <div class="bg-slate-900 border border-rose-400/50 p-3.5 rounded-xl flex flex-col justify-between gap-2.5">
             <div>
@@ -917,7 +983,8 @@
               <div class="font-black text-base text-white mt-1.5">${item.itemName}</div>
               <div class="flex flex-wrap gap-1.5 mt-2">${badges}</div>
             </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800">
+              ${makeupBtn}
               <button onclick="editMissingItem('${k}')" class="text-xs font-bold text-sky-300 hover:underline">✏️ 修改名單</button>
               <button onclick="resolveMissingItem('${k}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">
                 ✅ 已全數完成
@@ -926,6 +993,66 @@
           </div>
         `;
       }).join("");
+    }
+
+    // ★ 一鍵補登補考分數並自動併入原考試紀錄
+    async function enterMakeupScore(key) {
+      const item = cachedActiveMissing[key];
+      if (!item) return;
+
+      const remainingSeats = String(item.rawSeats || "").split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+      const defaultSeat = remainingSeats.length === 1 ? remainingSeats[0] : "";
+
+      const seatInput = prompt(`【補登分數】${item.itemName}\n目前待補考座號：${remainingSeats.join(", ")}\n\n請輸入已完成補考的「座號」：`, defaultSeat);
+      if (seatInput === null) return;
+      const seat = String(parseInt(seatInput.trim(), 10));
+      if (!seat || isNaN(Number(seat))) return alert("請輸入有效的座號數字！");
+
+      const stuName = globalBankData?.students?.[seat]?.name || "";
+      const scoreInput = prompt(`請輸入【${seat}號 ${stuName}】在《${item.itemName}》的補考分數（0～100）：`);
+      if (scoreInput === null) return;
+      const score = Number(scoreInput.trim());
+      if (scoreInput.trim() === "" || isNaN(score) || score < 0 || score > 100) {
+        return alert("分數必須為 0 到 100 之間的數字！");
+      }
+
+      let targetSubject = item.examMeta?.subject || "";
+      let targetExamName = item.examMeta?.examName || "";
+      if (!targetSubject || !targetExamName) {
+        const parts = String(item.itemName || "").split(" - ");
+        if (parts.length >= 2) {
+          targetSubject = parts[0].trim();
+          targetExamName = parts.slice(1).join(" - ").trim();
+        } else {
+          targetSubject = "補考";
+          targetExamName = item.itemName;
+        }
+      }
+
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+      await fetch(`${BASE_DB_URL}/makeupScores.json`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: today,
+          subject: targetSubject,
+          examName: targetExamName,
+          seat: seat,
+          score: score
+        })
+      });
+
+      const updatedList = remainingSeats.filter(s => String(parseInt(s, 10)) !== seat);
+      if (updatedList.length === 0) {
+        await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}.json`, { method: "DELETE" });
+      } else {
+        await fetch(`${BASE_DB_URL}/activeMissingBoard/${key}/rawSeats.json`, {
+          method: "PUT",
+          body: JSON.stringify(updatedList.join(", "))
+        });
+      }
+
+      alert(`✅ 已記錄【${seat}號 ${stuName}】補考分數 ${score} 分！\n\n• 首頁補考公告欄已自動更新\n• 至試算表點選「🔄 一鍵同步所有資料」後，分數將自動併入原考試紀錄並重算平均！`);
+      refreshTeacherQueues();
     }
 
     async function editMissingItem(key) {
@@ -1046,6 +1173,7 @@
 
       const endpoints = [
         { path: "examScores", label: "📝 小考成績" },
+        { path: "makeupScores", label: "🟣 補考分數併入" },
         { path: "missingHomework", label: "📚 缺交作業" },
         { path: "disciplineReports", label: "📋 上課秩序" },
         { path: "dutyRatings", label: "🧹 幹部評級" },
@@ -1586,10 +1714,9 @@
 
       if (absentSeats.length > 0) {
         const absentNames = formatSeatsWithNames(absentSeats.join(", ")).join("、");
-        if (confirm(`✅ 成績已送出（實考 ${count} 人，平均 ${avg} 分）！\n\n偵測到以下 ${absentSeats.length} 位同學留白（缺考）：\n【${absentNames}】\n\n是否要同步列入首頁與追討看板的「待補考名單」？`)) {
-          await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), "導師");
-          await renderActiveMissingBoard();
-        }
+        await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), "導師", { subject, examName });
+        await renderActiveMissingBoard();
+        alert(`✅ 成績已送出（實考 ${count} 人，平均 ${avg} 分）！\n\n📢 已自動將以下 ${absentSeats.length} 位缺考同學公布至首頁「補考公告欄」：\n【${absentNames}】`);
       } else {
         alert(`✅ 導師登分完成！應考 ${count} 人全員到齊，實考平均 ${avg} 分（已送入待同步佇列，試算表同步後即連動 2603 股價）`);
       }
@@ -1636,10 +1763,9 @@
 
       if (absentSeats.length > 0) {
         const absentNames = formatSeatsWithNames(absentSeats.join(", ")).join("、");
-        if (confirm(`✅ 成績送出成功（實考 ${count} 人，平均 ${avg} 分）！\n\n偵測到以下 ${absentSeats.length} 位同學留白（缺考）：\n【${absentNames}】\n\n是否要將缺考名單同步公布至首頁「補考公告欄」？`)) {
-          await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), assistant);
-          await renderActiveMissingBoard();
-        }
+        await addToActiveMissingBoard(today, "缺考補考", `${subject} - ${examName}`, absentSeats.join(", "), assistant, { subject, examName });
+        await renderActiveMissingBoard();
+        alert(`✅ 成績送出成功（實考 ${count} 人，平均 ${avg} 分）！\n\n📢 已自動將以下 ${absentSeats.length} 位缺考同學公布至首頁「補考公告欄」：\n【${absentNames}】`);
       } else {
         alert(`✅ 成績送出成功！應考 ${count} 人全員到齊，實考平均 ${avg} 分，已同步影響 2603 學霸績優股！`);
       }
